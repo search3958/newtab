@@ -38,16 +38,6 @@ body {
     overflow-x: hidden;
 }
 
-body::after{
-    content:" ";
-    background: linear-gradient(0deg, rgba(0, 0, 0, 67%) 0%, rgba(0, 0, 0, 42%) 23%, rgba(0, 0, 0, 15%) 38%, rgba(0, 0, 0, 0%) 55%);
-    height:600px;
-    width:100vw;
-    position:fixed;
-    bottom:0;
-    left:0;
-    z-index:-1;
-}
 
 @media (prefers-color-scheme: dark) {
     body {
@@ -60,14 +50,11 @@ body::after{
     display:none;
 }
 
-input::placeholder {
-  color: #fff9;
-}
 .search {
 bottom: 0;
 left: 0;
 width: calc(100vw - 32px);
-background: linear-gradient(to bottom, #0000, #0001, #0004, #0009);
+background: linear-gradient(to bottom, #0000, #0001, #0003);
 padding: 16px;
 position: fixed;
 z-index:1;
@@ -84,31 +71,54 @@ corner-shape: superellipse(1.6);
 #searchBox {
     font-family: "TikTok Sans", sans-serif;
     margin: 0;
-    width: 60vw;
-    height: 42px;
-    font-size: 24px;
-    padding:0px;
-    padding-left: 16px;
+    width: 45vw;
+    height: 35px;
+    font-size: 20px;
+    padding:2px;
+    padding-left: 8px;
     border: none;
     background: none;
     outline: none;
     border-radius: 100px;
     font-family: inherit;
-    color: #fff;
+    color: #000;
         max-width:720px;
+}
+
+input::placeholder {
+  color: #0008;
+}
+.seatch-bg{
+    background:rgba(255, 255, 255, 0.6);
+    display: flex;
+    padding: 4px;
+    border-radius:99px;
+    corner-shape: superellipse(1.4);
+    backdrop-filter:brightness(1.4) blur(16px);
+    box-shadow: 0 6px 32px #0002;
 }
 #searchBox:not(:placeholder-shown) {
     font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 }
 .searchbtn {
     margin: 0;
-    width: 55px;
-    height: 44px;
+    width: 40px;
+    height: 40px;
     border: none;
-    background:#fff;
+    background:#fff0;
     border-radius: 100px;
     cursor: pointer;
     corner-shape: superellipse(1.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    scale:1;
+    transition:scale 0.2s ease,background 0.2s ease;
+}
+.searchbtn:hover{
+    scale:0.9;
+    background:#0002;
+
 }
 
 /* ================================
@@ -175,7 +185,7 @@ corner-shape: superellipse(1.6);
     display: flex;
     align-items: center;
     gap: 5px;
-    corner-shape: superellipse(1.6);
+    corner-shape: superellipse(1.4);
 }
 
 .search-btn span{
@@ -406,6 +416,7 @@ corner-shape: superellipse(1.6);
     transform-origin: center;
     overflow: hidden;
     will-change: transform;
+    box-shadow: 0 2px 16px #0001;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -868,15 +879,14 @@ corner-shape: superellipse(1.6);
 <div id="clock"></div>
 
 <div class="search">
+    <div class="seatch-bg">
     <input type="text" id="searchBox" autocomplete="off" />
     <button class="searchbtn" id="searchButton">
-        
 <svg width="18" height="20" viewBox="0 0 10 11" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M8.64648 6.64645C8.84175 6.45118 9.15825 6.45118 9.35352 6.64645C9.54874 6.84171 9.54877 7.15823 9.35352 7.35348L5.85352 10.8535C5.65827 11.0487 5.34175 11.0487 5.14648 10.8535C4.95122 10.6582 4.95122 10.3417 5.14648 10.1464L8.64648 6.64645ZM5.14648 0.146447C5.34175 -0.0488155 5.65825 -0.0488155 5.85352 0.146447L7.71973 2.01168C8.25295 2.54491 8.68119 2.9727 8.96973 3.32711C9.24669 3.66735 9.48873 4.04834 9.47168 4.48238C9.45682 4.8581 9.30795 5.21601 9.05273 5.49215C8.75789 5.81109 8.31823 5.90932 7.88184 5.95406C7.42716 6.00067 6.82164 5.99996 6.06738 5.99996H0.5C0.22387 5.99996 2.03573e-05 5.77609 0 5.49996C0 5.22382 0.223858 4.99996 0.5 4.99996H6.06738C6.84453 4.99996 7.38799 4.99902 7.7793 4.95895C8.18878 4.91697 8.29253 4.84137 8.31836 4.81344C8.41208 4.71204 8.46723 4.58031 8.47266 4.44235C8.47399 4.40388 8.4532 4.27699 8.19434 3.95895C7.94598 3.65386 7.56144 3.26941 7.01172 2.71969L5.14648 0.853478C4.95123 0.658222 4.95124 0.34171 5.14648 0.146447Z" fill="black" style="fill:black;fill-opacity:1;"/>
 </svg>
-
-
     </button>
+    </div>
 </div>
 
 <div class="intelligence-box" id="intelBox">
@@ -1067,6 +1077,67 @@ corner-shape: superellipse(1.6);
     console.log(`${NS} Clock script initialized`);
 })();
 </script>
+
+<script>
+(() => {
+  'use strict';
+
+  if (!('serviceWorker' in navigator)) {
+    console.error('[Saetab] Service Worker 非対応');
+    return;
+  }
+
+  window.addEventListener('load', async () => {
+    try {
+      const registration = await navigator.serviceWorker.register(
+        '/sw.js',
+        {
+          scope: '/',
+          updateViaCache: 'none'
+        }
+      );
+
+      console.log('[Saetab] Service Worker 登録成功');
+
+      // 更新チェック
+      await registration.update();
+
+      console.log('[Saetab] 更新チェック完了');
+
+      registration.addEventListener('updatefound', () => {
+        const worker = registration.installing;
+
+        if (!worker) {
+          console.error('[Saetab] 更新Workerを取得できません');
+          return;
+        }
+
+        worker.addEventListener('statechange', () => {
+          console.log('[Saetab] Worker状態:', worker.state);
+
+          if (
+            worker.state === 'installed' &&
+            navigator.serviceWorker.controller
+          ) {
+            console.log('[Saetab] 新バージョンが利用可能です');
+          }
+        });
+      });
+
+      navigator.serviceWorker.addEventListener(
+        'controllerchange',
+        () => {
+          console.log('[Saetab] 新しいWorkerが適用されました');
+        }
+      );
+
+    } catch (error) {
+      console.error('[Saetab] 登録・更新失敗:', error);
+    }
+  });
+})();
+</script>
+
 <script src="https://zs1.takesen2278.workers.dev/s.js" data-app="a8698bd4-ce41-4a83-ab24-44985ae31b58" defer></script>
 
 </body>

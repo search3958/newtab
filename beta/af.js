@@ -1907,9 +1907,9 @@ root.__shortcutDepthEffect?.destroy?.();
 const MAX_VERTICAL_SHIFT_PX = 100;
 /* Horizontal distance adds vertical travel; it never changes the X position. */
 const HORIZONTAL_BASE_SHIFT_PX = 150;
-const MAX_BLUR_PX = 10;
+const MAX_BLUR_PX = 5;
 /* Blur is restricted to the bottom 130px of the viewport. */
-const BLUR_ZONE_HEIGHT_PX = 230;
+const BLUR_ZONE_HEIGHT_PX = 200;
 const MIN_OPACITY = 0;
 const DISTANCE_RANGE_RATIO = 0.65;
 const VERTICAL_CURVE_POWER = 2.5;
