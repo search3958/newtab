@@ -4,13 +4,13 @@ const CACHE_VERSION = '2';
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
 
 const CORE_ASSETS = [
-  '/',
-  '/index.html'
+  '/newtab/',
+  '/newtab/index.html'
 ];
 
 const OPTIONAL_ASSETS = [
-  '/v7.1/af.js',
-  '/lsr/icons-7.zip',
+  '/newtab/v7.1/af.js',
+  '/newtab/lsr/icons-7.zip',
   '/check.js',
   '/project/logos/saetab_main.svg'
 ];
@@ -199,7 +199,7 @@ self.addEventListener('fetch', (event) => {
 
     // オフライン時のフォールバック
     if (request.mode === 'navigate') {
-      const fallback = await cache.match('/index.html');
+      const fallback = await cache.match('/newtab/index.html');
 
       if (fallback) {
         log('オフラインページを表示');

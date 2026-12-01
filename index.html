@@ -213,7 +213,6 @@ scheduleClockUpdate();
 console.log(`${NS} Clock script initialized`);
 })();
 </script>
-
 <script>
 (() => {
   'use strict';
@@ -226,16 +225,15 @@ console.log(`${NS} Clock script initialized`);
   window.addEventListener('load', async () => {
     try {
       const registration = await navigator.serviceWorker.register(
-        '/sw.js',
+        '/newtab/sw.js',
         {
-          scope: '/',
+          scope: '/newtab/',
           updateViaCache: 'none'
         }
       );
 
-      console.log('[Saetab] Service Worker 登録成功');
+      console.log('[Saetab] 登録成功:', registration.scope);
 
-      // 更新チェック
       await registration.update();
 
       console.log('[Saetab] 更新チェック完了');
@@ -250,13 +248,6 @@ console.log(`${NS} Clock script initialized`);
 
         worker.addEventListener('statechange', () => {
           console.log('[Saetab] Worker状態:', worker.state);
-
-          if (
-            worker.state === 'installed' &&
-            navigator.serviceWorker.controller
-          ) {
-            console.log('[Saetab] 新バージョンが利用可能です');
-          }
         });
       });
 
@@ -273,7 +264,6 @@ console.log(`${NS} Clock script initialized`);
   });
 })();
 </script>
-
 <script src="https://zs1.takesen2278.workers.dev/s.js" data-app="a8698bd4-ce41-4a83-ab24-44985ae31b58" defer></script>
 
 </body>
