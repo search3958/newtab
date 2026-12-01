@@ -871,6 +871,65 @@ input::placeholder {
     width: 100%;
     min-height: 8px;
 }
+.main-shortcut-item {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.shortcut-hide-popup {
+  position: fixed;
+  z-index: 10000;
+  min-width: 160px;
+  max-width: 240px;
+  padding: 8px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #111;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(12px);
+  font-size: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  .shortcut-hide-popup { background: rgba(28, 28, 28, 0.95); color: #eee; }
+}
+.shortcut-hide-popup-name {
+  padding: 4px 8px 8px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.shortcut-hide-popup-action {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.shortcut-hide-popup-action:hover { background: rgba(127, 127, 127, 0.15); }
+
+.newtab-shortcut-toggle-list {
+  max-height: 320px;
+  overflow-y: auto;
+}
+.newtab-shortcut-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 4px;
+  cursor: pointer;
+}
+.newtab-shortcut-toggle-category {
+  margin-top: 10px;
+  font-size: 12px;
+  opacity: 0.6;
+}
 </style>
 </head>
 

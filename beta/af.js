@@ -6,6 +6,9 @@ const ICON_ZIP_URL = "./lsr/icons-7.zip?v=7";
 const FALLBACK_LIGHT = "bgimg/samag3.webp";
 const FALLBACK_DARK = "bgimg/samag3_dark.webp";
 const HISTORY_KEY = "searchHistory";
+const HIDDEN_SHORTCUTS_KEY = "hiddenShortcuts";
+const LONG_PRESS_MS = 500;
+const LONG_PRESS_MOVE_PX = 10;
 const MAX_HISTORY = 40;
 const SETTINGS_DB_NAME = "NewtabSettingsDB";
 const SETTINGS_STORE = "data";
@@ -667,6 +670,37 @@ catch (error) { console.error(`[Settings] Custom icon URL creation failed: ${sho
 console.log(`[Settings] Loaded ${customShortcutsCache.length} custom shortcut(s).`);
 };
 const saveCustomShortcuts = async () => settingsPut(CUSTOM_SHORTCUTS_KEY, customShortcutsCache);
+/* ===== 非表示ショートカット ===== */
+let hiddenShortcutKeys = new Set();
+
+// ショートカットを一意に識別するキー（組み込みはURL、自作はID）
+const getShortcutKey = (link) => link.customId ? `custom:${link.customId}` : String(link.url || "");
+const isShortcutHidden = (link) => hiddenShortcutKeys.has(getShortcutKey(link));
+
+const loadHiddenShortcuts = async () => {
+  const stored = await settingsGet(HIDDEN_SHORTCUTS_KEY);
+  hiddenShortcutKeys = new Set(Array.isArray(stored) ? stored.filter(v => typeof v === "string") : []);
+  console.log(`[Settings] Loaded ${hiddenShortcutKeys.size} hidden shortcut(s).`);
+};
+
+const saveHiddenShortcuts = () => settingsPut(HIDDEN_SHORTCUTS_KEY, [...hiddenShortcutKeys]);
+
+const setShortcutHidden = async (key, hidden) => {
+  const previous = new Set(hiddenShortcutKeys);
+  if (hidden) hiddenShortcutKeys.add(key);
+  else hiddenShortcutKeys.delete(key);
+
+  const saved = await saveHiddenShortcuts();
+  if (!saved) {
+    hiddenShortcutKeys = previous;
+    console.error(`[Settings] Hidden shortcut save failed: ${key}`);
+    return false;
+  }
+  markSettingsChanged();
+  renderShortcuts(window._iconMap || new Map());
+  console.log(`[Settings] Shortcut ${hidden ? "hidden" : "shown"}: ${key}`);
+  return true;
+};
 const normalizeShortcutUrl = (input) => {
 const raw = String(input || "").trim();
 if (!raw) return null;
@@ -701,13 +735,31 @@ console.log(`[Settings] Favicon stored: ${shortcutUrl}`);
 return true;
 } catch (error) { console.error(`[Settings] Favicon fetch failed: ${shortcutUrl}`, error); return false; }
 };
-const getShortcutCategories = () => {
-const customLinks = customShortcutsCache.map(shortcut => ({ name: shortcut.name, url: shortcut.url, bg: "var(--iconbg)", icon: null, iconUrl: customShortcutIconUrls.get(shortcut.id) || null, customId: shortcut.id }));
-const builtInCategories = Array.isArray(SHORTCUT_DATA?.categories) ? SHORTCUT_DATA.categories.map((category) => ({ ...category, title: translateCategoryTitle(category.title), links: Array.isArray(category.links) ? category.links.map((link) => ({ ...link, name: translateShortcutName(link.name) })) : [] })) : [];
-const categories = [...builtInCategories];
-if (customLinks.length > 0) { categories.unshift({ title: t("myShortcuts"), links: customLinks }); console.log(`[Shortcut] Added custom shortcut category: ${customLinks.length} item(s).`); }
-else console.log("[Shortcut] Custom shortcut category hidden: 0 item(s).");
-return categories;
+const getShortcutCategories = ({ includeHidden = false } = {}) => {
+  const visible = (link) => includeHidden || !isShortcutHidden(link);
+
+  const customLinks = customShortcutsCache
+    .map(shortcut => ({ name: shortcut.name, url: shortcut.url, bg: "var(--iconbg)", icon: null, iconUrl: customShortcutIconUrls.get(shortcut.id) || null, customId: shortcut.id }))
+    .filter(visible);
+
+  const builtInCategories = Array.isArray(SHORTCUT_DATA?.categories)
+    ? SHORTCUT_DATA.categories.map((category) => ({
+        ...category,
+        title: translateCategoryTitle(category.title),
+        links: Array.isArray(category.links)
+          ? category.links.map((link) => ({ ...link, name: translateShortcutName(link.name) })).filter(visible)
+          : []
+      }))
+    : [];
+
+  const categories = [...builtInCategories];
+  if (customLinks.length > 0) {
+    categories.unshift({ title: t("myShortcuts"), links: customLinks });
+    console.log(`[Shortcut] Added custom shortcut category: ${customLinks.length} item(s).`);
+  } else {
+    console.log("[Shortcut] Custom shortcut category hidden: 0 item(s).");
+  }
+  return categories;
 };
 const applyAppearanceSettings = () => {
 const root = getEl("#mainShortcuts");
@@ -1114,7 +1166,58 @@ const createSettingsLink = (parent, label, url) => { if (!parent) { console.erro
 const createChoiceButton = (parent, label, value, currentValue, onSelect) => { const button = document.createElement("button"); button.type = "button"; button.className = "newtab-settings-choice"; button.textContent = label; button.dataset.value = value; button.setAttribute("aria-pressed", String(value === currentValue)); button.addEventListener("click", () => { if (typeof onSelect !== "function") { console.error(`[Settings] Choice handler missing: ${label}`); return; } onSelect(value); }); parent.appendChild(button); return button; };
 const refreshChoiceButtons = (group, selectedValue) => { if (!group) { console.error("[Settings] Choice group missing."); return; } group.querySelectorAll(".newtab-settings-choice").forEach((button) => { button.setAttribute("aria-pressed", String(button.dataset.value === selectedValue)); }); };
 const renderCustomShortcutDialogList = (listRoot, dialog) => { if (!listRoot) { console.error("[Settings] Custom shortcut list root missing."); return; } listRoot.replaceChildren(); for (const shortcut of customShortcutsCache) { const entry = document.createElement("div"); entry.className = "newtab-shortcut-entry"; const iconWrap = document.createElement("div"); iconWrap.className = "newtab-shortcut-entry-icon"; const iconUrl = customShortcutIconUrls.get(shortcut.id); if (iconUrl) { const img = document.createElement("img"); img.src = iconUrl; img.alt = ""; img.width = 32; img.height = 32; img.decoding = "async"; img.addEventListener("error", () => { console.error(`[Settings] Custom dialog icon failed: ${shortcut.name}`); img.remove(); }, { once: true }); iconWrap.appendChild(img); } else iconWrap.textContent = shortcut.name.slice(0, 1); const info = document.createElement("div"); info.className = "newtab-shortcut-entry-info"; const name = document.createElement("div"); name.className = "newtab-shortcut-entry-name"; name.textContent = shortcut.name; const url = document.createElement("div"); url.className = "newtab-shortcut-entry-url"; url.textContent = shortcut.url; info.append(name, url); const deleteButton = document.createElement("button"); deleteButton.type = "button"; deleteButton.className = "newtab-settings-danger"; deleteButton.textContent = t("delete"); deleteButton.addEventListener("click", async () => { const index = customShortcutsCache.findIndex(item => item.id === shortcut.id); if (index < 0) { console.error(`[Settings] Custom shortcut not found: ${shortcut.name}`); return; } const [removed] = customShortcutsCache.splice(index, 1); const saved = await saveCustomShortcuts(); await settingsDelete(`${CUSTOM_SHORTCUT_ICON_PREFIX}${removed.id}`); const iconUrlToRelease = customShortcutIconUrls.get(removed.id); if (iconUrlToRelease) { try { URL.revokeObjectURL(iconUrlToRelease); } catch (error) { console.error("[Settings] Icon URL revoke failed:", error); } customShortcutIconUrls.delete(removed.id); } if (!saved) { console.error(`[Settings] Custom shortcut metadata save failed after deleting: ${removed.name}`); return; } markSettingsChanged(); renderCustomShortcutDialogList(listRoot, dialog); renderShortcuts(window._iconMap || new Map()); console.log(`[Settings] Custom shortcut deleted: ${removed.name}`); }); entry.append(iconWrap, info, deleteButton); listRoot.appendChild(entry); } console.log(`[Settings] Custom shortcut dialog list rendered: ${customShortcutsCache.length} item(s).`); };
-const showCustomizeDialog = () => { createNewtabDialog(t("customize"), (content, dialog) => { const shortcutSection = createSettingsSection(content, t("shortcut")); const addRow = document.createElement("div"); addRow.className = "newtab-settings-row"; const urlInput = document.createElement("input"); urlInput.type = "url"; urlInput.placeholder = t("urlPlaceholder"); urlInput.autocomplete = "off"; urlInput.inputMode = "url"; const nameInput = document.createElement("input"); nameInput.type = "text"; nameInput.placeholder = t("labelPlaceholder"); nameInput.maxLength = 80; nameInput.autocomplete = "off"; const addButton = document.createElement("button"); addButton.type = "button"; addButton.className = "newtab-settings-action"; addButton.textContent = t("add"); const listRoot = document.createElement("div"); listRoot.className = "newtab-shortcut-list"; const addShortcut = async () => { const name = nameInput.value.trim(); const normalizedUrl = normalizeShortcutUrl(urlInput.value); if (!name) { console.error("[Settings] Custom shortcut add blocked: label is empty."); nameInput.focus(); return; } if (!normalizedUrl) { console.error("[Settings] Custom shortcut add blocked: invalid URL."); urlInput.focus(); return; } const existing = customShortcutsCache.find(shortcut => shortcut.url.toLowerCase() === normalizedUrl.toLowerCase()); if (existing) { console.error(`[Settings] Custom shortcut already exists: ${existing.name}`); return; } const id = typeof globalThis.crypto?.randomUUID === "function" ? globalThis.crypto.randomUUID() : `shortcut-${Date.now()}-${Math.random().toString(36).slice(2)}`; const iconKey = id; const shortcut = { id, name, url: normalizedUrl, iconKey }; const faviconSaved = await fetchAndStoreFavicon(id, normalizedUrl); if (!faviconSaved) console.error(`[Settings] Custom shortcut added without stored favicon: ${name}`); customShortcutsCache.unshift(shortcut); const saved = await saveCustomShortcuts(); if (!saved) { customShortcutsCache.shift(); await settingsDelete(`${CUSTOM_SHORTCUT_ICON_PREFIX}${iconKey}`); const orphanUrl = customShortcutIconUrls.get(id); if (orphanUrl) { try { URL.revokeObjectURL(orphanUrl); } catch (error) { console.error("[Settings] Orphan icon URL revoke failed:", error); } customShortcutIconUrls.delete(id); } console.error(`[Settings] Custom shortcut add failed: ${name}`); return; } markSettingsChanged(); urlInput.value = ""; nameInput.value = ""; renderCustomShortcutDialogList(listRoot, dialog); renderShortcuts(window._iconMap || new Map()); console.log(`[Settings] Custom shortcut added: ${name} -> ${normalizedUrl}`); urlInput.focus(); }; addButton.addEventListener("click", () => { addShortcut().catch(error => console.error("[Settings] Custom shortcut add error:", error)); }); urlInput.addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); addShortcut().catch(error => console.error("[Settings] Custom shortcut add error:", error)); } }); nameInput.addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); addShortcut().catch(error => console.error("[Settings] Custom shortcut add error:", error)); } }); addRow.append(urlInput, nameInput, addButton); shortcutSection.appendChild(addRow); shortcutSection.appendChild(listRoot); renderCustomShortcutDialogList(listRoot, dialog); const appearanceSection = createSettingsSection(content, t("appearance")); const wallpaperRow = document.createElement("div"); wallpaperRow.className = "newtab-settings-row"; createSettingsLink(wallpaperRow, t("changeWallpaper"), "https://search3958.github.io/project/images/2/"); appearanceSection.appendChild(wallpaperRow); }); console.log("[Settings] Customize dialog requested."); };
+const showCustomizeDialog = () => { createNewtabDialog(t("customize"), (content, dialog) => { const shortcutSection = createSettingsSection(content, t("shortcut")); const addRow = document.createElement("div"); addRow.className = "newtab-settings-row"; const urlInput = document.createElement("input"); urlInput.type = "url"; urlInput.placeholder = t("urlPlaceholder"); urlInput.autocomplete = "off"; urlInput.inputMode = "url"; const nameInput = document.createElement("input"); nameInput.type = "text"; nameInput.placeholder = t("labelPlaceholder"); nameInput.maxLength = 80; nameInput.autocomplete = "off"; const addButton = document.createElement("button"); addButton.type = "button"; addButton.className = "newtab-settings-action"; addButton.textContent = t("add"); const listRoot = document.createElement("div"); listRoot.className = "newtab-shortcut-list"; const addShortcut = async () => { const name = nameInput.value.trim(); const normalizedUrl = normalizeShortcutUrl(urlInput.value); if (!name) { console.error("[Settings] Custom shortcut add blocked: label is empty."); nameInput.focus(); return; } if (!normalizedUrl) { console.error("[Settings] Custom shortcut add blocked: invalid URL."); urlInput.focus(); return; } const existing = customShortcutsCache.find(shortcut => shortcut.url.toLowerCase() === normalizedUrl.toLowerCase()); if (existing) { console.error(`[Settings] Custom shortcut already exists: ${existing.name}`); return; } const id = typeof globalThis.crypto?.randomUUID === "function" ? globalThis.crypto.randomUUID() : `shortcut-${Date.now()}-${Math.random().toString(36).slice(2)}`; const iconKey = id; const shortcut = { id, name, url: normalizedUrl, iconKey }; const faviconSaved = await fetchAndStoreFavicon(id, normalizedUrl); if (!faviconSaved) console.error(`[Settings] Custom shortcut added without stored favicon: ${name}`); customShortcutsCache.unshift(shortcut); const saved = await saveCustomShortcuts(); if (!saved) { customShortcutsCache.shift(); await settingsDelete(`${CUSTOM_SHORTCUT_ICON_PREFIX}${iconKey}`); const orphanUrl = customShortcutIconUrls.get(id); if (orphanUrl) { try { URL.revokeObjectURL(orphanUrl); } catch (error) { console.error("[Settings] Orphan icon URL revoke failed:", error); } customShortcutIconUrls.delete(id); } console.error(`[Settings] Custom shortcut add failed: ${name}`); return; } markSettingsChanged(); urlInput.value = ""; nameInput.value = ""; renderCustomShortcutDialogList(listRoot, dialog); renderShortcuts(window._iconMap || new Map()); console.log(`[Settings] Custom shortcut added: ${name} -> ${normalizedUrl}`); urlInput.focus(); }; addButton.addEventListener("click", () => { addShortcut().catch(error => console.error("[Settings] Custom shortcut add error:", error)); }); urlInput.addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); addShortcut().catch(error => console.error("[Settings] Custom shortcut add error:", error)); } }); nameInput.addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); addShortcut().catch(error => console.error("[Settings] Custom shortcut add error:", error)); } }); addRow.append(urlInput, nameInput, addButton); shortcutSection.appendChild(addRow); shortcutSection.appendChild(listRoot); renderCustomShortcutDialogList(listRoot, dialog); 
+      const visibilitySection = createSettingsSection(content, t("visibleShortcuts"));
+      const visibilityHint = document.createElement("p");
+      visibilityHint.className = "newtab-settings-hint";
+      visibilityHint.textContent = t("visibleShortcutsHint");
+
+      const toggleList = document.createElement("div");
+      toggleList.className = "newtab-shortcut-toggle-list";
+
+      for (const category of getShortcutCategories({ includeHidden: true })) {
+        if (!category.links.length) continue;
+        const heading = document.createElement("div");
+        heading.className = "newtab-shortcut-toggle-category";
+        heading.textContent = category.title;
+        toggleList.appendChild(heading);
+
+        for (const link of category.links) {
+          const key = getShortcutKey(link);
+          const label = document.createElement("label");
+          label.className = "newtab-shortcut-toggle";
+
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.checked = !hiddenShortcutKeys.has(key);
+          checkbox.addEventListener("change", async () => {
+            const ok = await setShortcutHidden(key, !checkbox.checked);
+            if (!ok) checkbox.checked = !checkbox.checked;
+          });
+
+          const name = document.createElement("span");
+          name.textContent = link.name;
+          label.append(checkbox, name);
+          toggleList.appendChild(label);
+        }
+      }
+
+      const restoreButton = document.createElement("button");
+      restoreButton.type = "button";
+      restoreButton.className = "newtab-settings-action";
+      restoreButton.textContent = t("restoreShortcuts");
+      restoreButton.addEventListener("click", async () => {
+        const previous = new Set(hiddenShortcutKeys);
+        hiddenShortcutKeys.clear();
+        const saved = await saveHiddenShortcuts();
+        if (!saved) { hiddenShortcutKeys = previous; console.error("[Settings] Restore shortcuts failed."); return; }
+        toggleList.querySelectorAll("input[type=checkbox]").forEach(c => { c.checked = true; });
+        markSettingsChanged();
+        renderShortcuts(window._iconMap || new Map());
+      });
+
+      visibilitySection.append(visibilityHint, toggleList, restoreButton);
+const appearanceSection = createSettingsSection(content, t("appearance")); const wallpaperRow = document.createElement("div"); wallpaperRow.className = "newtab-settings-row"; createSettingsLink(wallpaperRow, t("changeWallpaper"), "https://search3958.github.io/project/images/2/"); appearanceSection.appendChild(wallpaperRow); }); console.log("[Settings] Customize dialog requested."); };
 
 /* ===== アカウント同期（client-service.js は必要になったときだけ読み込む） ===== */
 const readNumber = (key) => { try { const n = Number(localStorage.getItem(key)); return Number.isFinite(n) ? n : 0; } catch { return 0; } };
@@ -1211,7 +1314,8 @@ return historySyncChain;
 let settingsSyncTimer = null;
 let settingsSyncChain = Promise.resolve(false);
 const getSettingsSnapshot = () => ({
-customShortcuts: customShortcutsCache.map(({ id, name, url }) => ({ id, name, url })),
+  customShortcuts: customShortcutsCache.map(({ id, name, url }) => ({ id, name, url })),
+  hiddenShortcuts: [...hiddenShortcutKeys],
 });
 const markSettingsChanged = () => {
 writeLocal(SETTINGS_UPDATED_AT_KEY, Date.now());
@@ -1224,6 +1328,8 @@ writeLocal(SETTINGS_SYNCED_AT_KEY, updatedAt);
 console.log(`[Sync] Settings pushed: ${updatedAt}`);
 };
 const applyRemoteSettings = async (remote) => {
+hiddenShortcutKeys = new Set(Array.isArray(remote.hiddenShortcuts) ? remote.hiddenShortcuts.filter(v => typeof v === "string") : []);
+await saveHiddenShortcuts();
 const previous = customShortcutsCache;
 const incoming = (Array.isArray(remote.customShortcuts) ? remote.customShortcuts : []).filter(isValidCustomShortcut);
 customShortcutsCache = incoming.map((s) => ({ id: s.id, name: s.name.trim(), url: s.url, iconKey: s.id }));
@@ -1641,7 +1747,9 @@ console.error(`[Shortcut] Icon URL unavailable: ${link.name}`);
 }
 box.appendChild(iconContainer);
 anchor.appendChild(box);
+  anchor.dataset.shortcutKey = getShortcutKey(link);
 return anchor;
+anchor.dataset.shortcutKey = getShortcutKey(link);
 };
 
 const setupShortcutInteractions = (root) => {
@@ -2200,6 +2308,128 @@ console.log("[ShortcutDepth] Controller destroyed; depth and horizontal-to-verti
 scheduleMeasure();
 console.log("[ShortcutDepth] Vertical depth controller initialized. Horizontal position only amplifies Y movement; native continuous scroll is untouched.");
 };
+/* ===== ショートカットの右クリック／長押しで非表示ポップアップ ===== */
+let hidePopupEl = null;
+let hidePopupKey = null;
+
+const closeShortcutHidePopup = () => {
+  if (hidePopupEl) hidePopupEl.style.display = "none";
+  hidePopupKey = null;
+};
+
+const ensureShortcutHidePopup = () => {
+  if (hidePopupEl) return hidePopupEl;
+  const el = document.createElement("div");
+  el.id = "shortcutHidePopup";
+  el.className = "shortcut-hide-popup";
+  el.setAttribute("role", "menu");
+  el.style.display = "none";
+
+  const label = document.createElement("div");
+  label.className = "shortcut-hide-popup-name";
+
+  const hideButton = document.createElement("button");
+  hideButton.type = "button";
+  hideButton.className = "shortcut-hide-popup-action";
+  hideButton.textContent = t("hideShortcut");
+  hideButton.addEventListener("click", () => {
+    const key = hidePopupKey;
+    closeShortcutHidePopup();
+    if (key) setShortcutHidden(key, true).catch(err => console.error("[Settings] Hide shortcut failed:", err));
+  });
+
+  el.append(label, hideButton);
+  document.body.appendChild(el);
+  hidePopupEl = el;
+  return el;
+};
+
+const openShortcutHidePopup = (anchor, x, y) => {
+  if (!anchor?.dataset.shortcutKey) { console.error("[ShortcutHide] Shortcut key missing."); return; }
+  const el = ensureShortcutHidePopup();
+  el.querySelector(".shortcut-hide-popup-name").textContent = anchor.dataset.shortcutName || "";
+  hidePopupKey = anchor.dataset.shortcutKey;
+  el.style.display = "block";
+
+  const rect = el.getBoundingClientRect();
+  const left = Math.min(Math.max(x, 8), window.innerWidth - rect.width - 8);
+  const top = y + rect.height > window.innerHeight - 8 ? Math.max(8, y - rect.height) : y;
+  el.style.left = `${left}px`;
+  el.style.top = `${top}px`;
+};
+
+const setupShortcutHideGesture = (root) => {
+  if (!root || root.__shortcutHideGestureBound) return;
+  root.__shortcutHideGestureBound = true;
+
+  let pressTimer = 0;
+  let pressState = null;
+  let suppressClick = false;
+
+  const cancelPress = () => {
+    if (pressTimer) { clearTimeout(pressTimer); pressTimer = 0; }
+    pressState = null;
+  };
+  const findAnchor = (target) => {
+    const el = target instanceof Element ? target.closest(".main-shortcut-item") : null;
+    return el && root.contains(el) ? el : null;
+  };
+
+  // 右クリック
+  root.addEventListener("contextmenu", (event) => {
+    const anchor = findAnchor(event.target);
+    if (!anchor) return;
+    event.preventDefault();
+    cancelPress();
+    openShortcutHidePopup(anchor, event.clientX, event.clientY);
+  });
+
+  // 長押し（タッチ・ペン）
+  root.addEventListener("pointerdown", (event) => {
+    suppressClick = false;
+    if (event.pointerType === "mouse") return;
+    const anchor = findAnchor(event.target);
+    if (!anchor) return;
+    cancelPress();
+    pressState = { x: event.clientX, y: event.clientY, anchor };
+    pressTimer = window.setTimeout(() => {
+      pressTimer = 0;
+      if (!pressState) return;
+      const { x, y, anchor: target } = pressState;
+      pressState = null;
+      suppressClick = true; // 長押し後のリンク遷移を防ぐ
+      openShortcutHidePopup(target, x, y);
+    }, LONG_PRESS_MS);
+  }, { passive: true });
+
+  root.addEventListener("pointermove", (event) => {
+    if (!pressState) return;
+    const dx = event.clientX - pressState.x;
+    const dy = event.clientY - pressState.y;
+    if (Math.hypot(dx, dy) > LONG_PRESS_MOVE_PX) cancelPress();
+  }, { passive: true });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(type => root.addEventListener(type, cancelPress, { passive: true }));
+
+  root.addEventListener("click", (event) => {
+    if (!suppressClick) return;
+    suppressClick = false;
+    event.preventDefault();
+    event.stopPropagation();
+  }, true);
+
+  // ポップアップを閉じる処理（一度だけ登録）
+  document.addEventListener("pointerdown", (event) => {
+    if (!hidePopupEl || hidePopupEl.style.display === "none") return;
+    if (!hidePopupEl.contains(event.target)) closeShortcutHidePopup();
+  }, { passive: true });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeShortcutHidePopup();
+  });
+  window.addEventListener("scroll", closeShortcutHidePopup, { passive: true, capture: true });
+  window.addEventListener("resize", closeShortcutHidePopup, { passive: true });
+
+  console.log("[ShortcutHide] Right-click / long-press hide gesture initialized.");
+};
 const ADSENSE_SCRIPT_SRC = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6151036058675874";
 const ADSENSE_CLIENT = "ca-pub-6151036058675874";
 const ADSENSE_SLOT = "6909508295";
@@ -2397,6 +2627,7 @@ const renderShortcutRows = () => {
 
   setupShortcutInteractions(root);
   setupShortcutDepthEffect(root);
+    setupShortcutHideGesture(root);
   console.log(`[Shortcut] Rendered ${renderedShortcutCount} shortcut(s) in JS-managed rows; skipped ${skippedCategoryCount} invalid category(ies).`);
 };
 const setupSearchAndHistory = () => {
@@ -2493,7 +2724,7 @@ const init = async () => {
   }
 
   await wallpaperTask;
-  try { await loadCustomShortcutData(); } catch (error) { customShortcutsCache = []; console.error("[Settings] Custom shortcut init failed:", error); }
+  try { await loadCustomShortcutData(); } catch (error) { customShortcutsCache = []; console.error("[Settings] Custom shortcut init failed:", error); }  try { await loadHiddenShortcuts(); } catch (error) { hiddenShortcutKeys = new Set(); console.error("[Settings] Hidden shortcut init failed:", error); }
   applyUILanguage();
   applyAppearanceSettings();
 
