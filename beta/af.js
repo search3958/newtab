@@ -1605,13 +1605,15 @@ createSettingsLink(newtabLinks, t("simpleVersion"), "https://search3958.github.i
 newtabSection.appendChild(newtabLinks);
 
 const accountSection = createSettingsSection(dialogContent, t("account"));
-// SK Hub Systems アカウントのカード（MALU・Nagi などと共通）。ログイン・ログアウト・アカウント管理はここから
-if(!customElements.get("sk-account-button")&&!document.querySelector('script[data-sk-account-button]')){const s=document.createElement("script");s.src="https://sk-hub.jp/assets/hub/account-button.js";s.dataset.skAccountButton="1";document.head.appendChild(s);}
-const skCard=document.createElement("sk-account-button");skCard.setAttribute("app","saetab");skCard.setAttribute("base","https://sk-hub.jp");
-if(loggedIn){try{const o=await ensureOF8();const a=(await o.accountInfo())?.account;if(a){const n=a.name||"SK Hub Systems";skCard.account={name:n,email:a.email||"",photo:a.photoURL||"",letter:n.charAt(0).toUpperCase(),services:["saetab"]};}}catch(error){console.error("[Account] Info failed:",error);}}
-skCard.addEventListener("sk-account-login",()=>{loginWithPopup().catch((error)=>console.error("[Account] Login error:",error));});
-skCard.addEventListener("sk-account-logout",async()=>{try{await (await ensureOF8()).logout();}catch(error){console.error("[Account] Logout failed:",error);}await showManagementDialog();});
-accountSection.appendChild(skCard);
+const accountButton = document.createElement("button");
+accountButton.type = "button";
+accountButton.className = "newtab-settings-action";
+accountButton.textContent = loggedIn ? t("accountManage") : t("login");
+accountButton.addEventListener("click", () => {
+if (loggedIn) window.open(ACCOUNT_URL, "_blank", "noopener,noreferrer");
+else loginWithPopup().catch((error) => console.error("[Account] Login error:", error));
+});
+accountSection.appendChild(accountButton);
 
 const syncTitle = document.createElement("span");
 syncTitle.textContent = t("syncLabel");
