@@ -1226,20 +1226,10 @@ const removeLocal = (key) => { try { localStorage.removeItem(key); } catch (erro
 const isSyncEnabled = () => { try { return localStorage.getItem(SYNC_ENABLED_KEY) === "true"; } catch { return false; } };
 
 let of8LoadPromise = null;
+// SK Hub Systems アカウントでログイン・同期する（ログインのとき、SaeTab 7 との連携の確認が出る）
 const ensureOF8 = () => {
-if (window.OF8Account) return Promise.resolve(window.OF8Account);
 if (of8LoadPromise) return of8LoadPromise;
-of8LoadPromise = new Promise((resolve, reject) => {
-const script = document.createElement("script");
-script.src = OF8_SCRIPT_URL;
-script.async = true;
-script.addEventListener("load", () => {
-if (window.OF8Account) { console.log("[Sync] client-service loaded."); resolve(window.OF8Account); }
-else reject(new Error("window.OF8Account is undefined after load."));
-}, { once: true });
-script.addEventListener("error", () => reject(new Error("client-service.js failed to load.")), { once: true });
-document.head.appendChild(script);
-}).catch((error) => { of8LoadPromise = null; throw error; });
+of8LoadPromise = import("https://sk-hub.jp/assets/hub/sk-store.js").then((m) => m.of8Compat("saetab")).catch((error) => { of8LoadPromise = null; throw error; });
 return of8LoadPromise;
 };
 
