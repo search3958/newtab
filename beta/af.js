@@ -18,6 +18,7 @@ const LEGACY_LABEL_VISIBLE_KEY = "newtab.labelVisible";
 const LEGACY_ICON_SIZE_KEY = "newtab.iconSize";
 const FAVICON_API_URL = "https://www.google.com/s2/favicons";
 const SELECTED_LANG_KEY = "selectedLang";
+const MIN_SHORTCUT_QUERY_LENGTH = 2;
 
 // アカウント同期
 const OF8_SCRIPT_URL = "https://search3958.github.io/frameworks/client-service.js";
@@ -39,9 +40,12 @@ const SUPPORTED_LANGS = new Set(["ja", "en", "ko", "ko-kp", "zh", "zh-tw", "ru"]
 const UI_TRANSLATIONS = {
 ja: {
 pageTitle: "SaeTab 7.1 Beta",
-searchPlaceholder: "スクロールして一覧を表示",
+searchPlaceholder: "検索単語を入力",
 appSearch: "App内検索",
-management: "同期と管理",
+management: "設定",
+settings: "設定",
+tabCustomize: "個人化",
+tabManagement: "同期と管理",
 customize: "個人化",
 historyButton: "履歴",
 close: "閉じる",
@@ -58,6 +62,12 @@ add: "追加",
 delete: "削除",
 urlPlaceholder: "URLを入力",
 labelPlaceholder: "ラベルを入力",
+searchShortcuts: "ショートカットを検索",
+shortcutNoMatch: "一致するショートカットはありません",
+hideShortcut: "非表示にする",
+visibleShortcuts: "ショートカットの表示設定",
+visibleShortcutsHint: "チェックを外したショートカットは非表示になります。",
+restoreShortcuts: "すべて表示に戻す",
 appearance: "外観",
 changeWallpaper: "壁紙を変更",
 managementTitle: "同期と管理",
@@ -118,9 +128,12 @@ shortcuts: {
 },
 en: {
 pageTitle: "SaeTab 7.1 Beta",
-searchPlaceholder: "Scroll to show the list",
+searchPlaceholder: "Enter search terms",
 appSearch: "App Search",
-management: "Manage",
+management: "Settings",
+settings: "Settings",
+tabCustomize: "Customize",
+tabManagement: "Sync & manage",
 customize: "Customize",
 historyButton: "History",
 close: "Close",
@@ -137,6 +150,12 @@ add: "Add",
 delete: "Delete",
 urlPlaceholder: "Enter URL",
 labelPlaceholder: "Enter label",
+searchShortcuts: "Search shortcuts",
+shortcutNoMatch: "No matching shortcuts",
+hideShortcut: "Hide shortcut",
+visibleShortcuts: "Shortcut visibility",
+visibleShortcutsHint: "Unchecked shortcuts are hidden.",
+restoreShortcuts: "Show all again",
 appearance: "Appearance",
 changeWallpaper: "Change wallpaper",
 managementTitle: "Manage",
@@ -197,9 +216,12 @@ shortcuts: {
 },
 ko: {
 pageTitle: "SaeTab 7.1 Beta",
-searchPlaceholder: "스크롤하여 목록 표시",
+searchPlaceholder: "검색어 입력",
 appSearch: "앱 연동",
-management: "관리",
+management: "설정",
+settings: "설정",
+tabCustomize: "커스터마이즈",
+tabManagement: "동기화 및 관리",
 customize: "커스터마이즈",
 historyButton: "기록 표시",
 close: "닫기",
@@ -216,6 +238,12 @@ add: "추가",
 delete: "삭제",
 urlPlaceholder: "URL 입력",
 labelPlaceholder: "라벨 입력",
+searchShortcuts: "바로가기 검색",
+shortcutNoMatch: "일치하는 바로가기가 없습니다",
+hideShortcut: "숨기기",
+visibleShortcuts: "바로가기 표시 설정",
+visibleShortcutsHint: "체크를 해제한 바로가기는 숨겨집니다.",
+restoreShortcuts: "모두 다시 표시",
 appearance: "외관",
 changeWallpaper: "배경화면 변경",
 managementTitle: "관리",
@@ -263,9 +291,12 @@ shortcuts: {
 },
 "ko-kp": {
 pageTitle: "SaeTab 7.1 Beta",
-searchPlaceholder: "목록을 보려면 아래로 내리십시오",
+searchPlaceholder: "검색어를 입력하십시오",
 appSearch: "응용프로그램 연동",
-management: "관리",
+management: "설정",
+settings: "설정",
+tabCustomize: "맞춤설정",
+tabManagement: "관리",
 customize: "맞춤설정",
 historyButton: "기록 표시",
 close: "닫기",
@@ -282,6 +313,12 @@ add: "추가",
 delete: "삭제",
 urlPlaceholder: "URL 입력",
 labelPlaceholder: "표식 입력",
+searchShortcuts: "지름길 찾기",
+shortcutNoMatch: "일치하는 지름길이 없습니다",
+hideShortcut: "숨기기",
+visibleShortcuts: "지름길 표시 설정",
+visibleShortcutsHint: "체크를 해제한 지름길은 숨겨집니다.",
+restoreShortcuts: "모두 다시 표시",
 appearance: "외관",
 changeWallpaper: "배경화면 변경",
 managementTitle: "관리",
@@ -329,9 +366,12 @@ shortcuts: {
 },
 zh: {
 pageTitle: "SaeTab 7.1 Beta",
-searchPlaceholder: "向下滚动以显示列表",
+searchPlaceholder: "输入搜索词",
 appSearch: "应用联动",
-management: "管理",
+management: "设置",
+settings: "设置",
+tabCustomize: "自定义",
+tabManagement: "同步与管理",
 customize: "自定义",
 historyButton: "显示历史",
 close: "关闭",
@@ -348,6 +388,12 @@ add: "添加",
 delete: "删除",
 urlPlaceholder: "输入 URL",
 labelPlaceholder: "输入标签",
+searchShortcuts: "搜索快捷方式",
+shortcutNoMatch: "没有匹配的快捷方式",
+hideShortcut: "隐藏",
+visibleShortcuts: "快捷方式显示设置",
+visibleShortcutsHint: "取消勾选的快捷方式将被隐藏。",
+restoreShortcuts: "全部恢复显示",
 appearance: "外观",
 changeWallpaper: "更换壁纸",
 managementTitle: "管理",
@@ -395,9 +441,12 @@ shortcuts: {
 },
 "zh-tw": {
 pageTitle: "SaeTab 7.1 Beta",
-searchPlaceholder: "向下捲動以顯示清單",
+searchPlaceholder: "輸入搜尋詞",
 appSearch: "應用程式連動",
-management: "管理",
+management: "設定",
+settings: "設定",
+tabCustomize: "自訂",
+tabManagement: "同步與管理",
 customize: "自訂",
 historyButton: "顯示歷史",
 close: "關閉",
@@ -414,6 +463,12 @@ add: "新增",
 delete: "刪除",
 urlPlaceholder: "輸入 URL",
 labelPlaceholder: "輸入標籤",
+searchShortcuts: "搜尋捷徑",
+shortcutNoMatch: "沒有符合的捷徑",
+hideShortcut: "隱藏",
+visibleShortcuts: "捷徑顯示設定",
+visibleShortcutsHint: "取消勾選的捷徑將會隱藏。",
+restoreShortcuts: "全部恢復顯示",
 appearance: "外觀",
 changeWallpaper: "更換桌布",
 managementTitle: "管理",
@@ -461,10 +516,13 @@ shortcuts: {
 },
 ru: {
 pageTitle: "SaeTab 7.1 Beta",
-searchPlaceholder: "Прокрутите, чтобы показать список",
+searchPlaceholder: "Введите поисковый запрос",
 appSearch: "Поиск в приложениях",
-management: "Управление",
-customize: "Настройка",
+management: "Настройки",
+settings: "Настройки",
+tabCustomize: "Персонализация",
+tabManagement: "Синхронизация и управление",
+customize: "Персонализация",
 historyButton: "История",
 close: "Закрыть",
 appNotFound: "Подходящие приложения не найдены",
@@ -480,6 +538,12 @@ add: "Добавить",
 delete: "Удалить",
 urlPlaceholder: "Введите URL",
 labelPlaceholder: "Введите название",
+searchShortcuts: "Поиск ярлыков",
+shortcutNoMatch: "Подходящие ярлыки не найдены",
+hideShortcut: "Скрыть",
+visibleShortcuts: "Отображение ярлыков",
+visibleShortcutsHint: "Ярлыки без галочки скрыты.",
+restoreShortcuts: "Показать все",
 appearance: "Внешний вид",
 changeWallpaper: "Изменить обои",
 managementTitle: "Управление",
@@ -1067,12 +1131,41 @@ const ensureMainSuggestionDropdown = () => { let dropdown = getEl(`#${MAIN_SUGGE
 const setMainSuggestionVisibility = (visible) => { const dropdown = ensureMainSuggestionDropdown(); if (!dropdown) return; dropdown.style.display = visible ? "block" : "none"; };
 const hideMainSuggestions = (reason = "unknown") => { if (mainSuggestionTimer) { clearTimeout(mainSuggestionTimer); mainSuggestionTimer = null; } if (googleSuggestionController) { googleSuggestionController.abort(); googleSuggestionController = null; } mainSuggestionItems = []; const dropdown = getEl(`#${MAIN_SUGGESTION_ID}`); if (dropdown) { dropdown.replaceChildren(); dropdown.style.display = "none"; } console.log(`[MainSuggestion] Hidden: ${reason}`); };
 const normalizeSuggestionText = (value) => typeof value === "string" ? value.trim() : "";
-const getMainAccessCandidates = (query) => { const q = normalizeSuggestionText(query).toLowerCase(); if (!q) return []; const seen = new Set(); const matches = []; const categories = getShortcutCategories(); for (const category of categories) { if (!category || !Array.isArray(category.links)) continue; for (const link of category.links) { if (!link?.name || !link?.url) continue; const name = String(link.name); const key = name.toLowerCase(); if (seen.has(key)) continue; if (key.startsWith(q)) { seen.add(key); matches.push(link); } } } return matches.slice(0, 2); };
+
+/*
+ * ショートカットの候補：
+ * - 2文字未満の入力では出さない（1文字目からは候補にしない）
+ * - 2文字以上なら、名前の先頭一致を優先し、途中一致も候補に含める
+ */
+const getMainAccessCandidates = (query) => {
+  const q = normalizeSuggestionText(query).toLowerCase();
+  if (q.length < MIN_SHORTCUT_QUERY_LENGTH) return [];
+
+  const seen = new Set();
+  const prefixMatches = [];
+  const partialMatches = [];
+  const categories = getShortcutCategories();
+
+  for (const category of categories) {
+    if (!category || !Array.isArray(category.links)) continue;
+    for (const link of category.links) {
+      if (!link?.name || !link?.url) continue;
+      const name = String(link.name);
+      const key = name.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      if (key.startsWith(q)) prefixMatches.push(link);
+      else if (key.includes(q)) partialMatches.push(link);
+    }
+  }
+  return [...prefixMatches, ...partialMatches].slice(0, 2);
+};
+
 const createMainSuggestionItem = (item, index) => { const button = document.createElement("button"); button.type = "button"; button.className = "app-search-item"; button.dataset.index = String(index); button.dataset.value = item.value || ""; button.dataset.action = item.action || "insert"; button.setAttribute("role", "option"); Object.assign(button.style, { width: "100%", border: "0", textAlign: "left", color: "inherit" }); const icon = document.createElement("div"); icon.className = "app-search-item-icon"; icon.style.cssText = "width:32px;height:32px;border-radius:99px;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;"; if (item.icon) { const iconUrl = resolveAppIconUrlCached(item.icon, appSearchIconMap || new Map()); if (iconUrl) { const img = document.createElement("img"); img.src = iconUrl; img.alt = ""; img.width = 32; img.height = 32; img.style.objectFit = "contain"; img.addEventListener("error", () => { console.error(`[MainSuggestion] Icon failed: ${item.icon}`); img.remove(); }, { once: true }); icon.appendChild(img); } } if (!icon.firstChild) { icon.textContent = item.type === "math" ? "=" : item.type === "app" ? (item.label?.[0] || "") : ""; icon.style.background = "rgba(24,90,242,0)"; icon.style.fontSize = "15px"; } const name = document.createElement("span"); name.className = "app-search-item-name"; name.textContent = item.label || item.value || ""; const meta = document.createElement("span"); meta.className = "app-search-item-url"; meta.textContent = item.meta || (item.type === "math" ? t("calculate") : t("googleCandidate")); button.append(icon, name, meta); return button; };
 const renderMainSuggestions = (items) => { const dropdown = ensureMainSuggestionDropdown(); if (!dropdown) return; mainSuggestionItems = Array.isArray(items) ? items.slice(0, 10) : []; dropdown.replaceChildren(); if (!mainSuggestionItems.length) { dropdown.style.display = "none"; console.log("[MainSuggestion] No candidates."); return; } const fragment = document.createDocumentFragment(); mainSuggestionItems.forEach((item, index) => { const el = createMainSuggestionItem(item, index); if (el) fragment.appendChild(el); }); dropdown.appendChild(fragment); dropdown.style.display = "block"; console.log(`[MainSuggestion] Rendered ${mainSuggestionItems.length} candidate(s). Top: ${mainSuggestionItems[0]?.label || ""}`); };
 const fetchGoogleSuggestions = async (query) => { const q = normalizeSuggestionText(query); if (!q || q.startsWith("@")) { console.log("[GoogleSuggest] Skipped: app-search mode or empty query."); return []; } if (googleSuggestionController) googleSuggestionController.abort(); googleSuggestionController = new AbortController(); const uuid = localStorage.getItem("uuid") || ""; const requestUrl = "https://search-helper.takesen2278.workers.dev/?q=" + encodeURIComponent(q) + "&uuid=" + uuid; console.log(`[GoogleSuggest] Request: ${q}`); try { const response = await fetch(requestUrl, { method: "GET", cache: "force-cache", signal: googleSuggestionController.signal }); if (!response.ok) throw new Error(`HTTP ${response.status}`); const data = await response.json(); const suggestions = Array.isArray(data?.[1]) ? data[1].filter(value => typeof value === "string").map(normalizeSuggestionText).filter(Boolean) : []; console.log(`[GoogleSuggest] Received ${suggestions.length} candidate(s).`); return suggestions; } catch (error) { if (error?.name === "AbortError") { console.log("[GoogleSuggest] Request aborted."); return []; } console.error("[GoogleSuggest] Request failed:", error); return []; } finally { googleSuggestionController = null; } };
 const buildMainSuggestionList = async (query) => { const q = normalizeSuggestionText(query); if (!q || q.startsWith("@")) { hideMainSuggestions("@ mode or empty query"); return; } const localItems = []; const appMatches = getMainAccessCandidates(q); for (const app of appMatches) localItems.push({ type: "app", label: app.name, value: app.name, url: app.url, icon: app.icon, meta: t("appOpen"), action: "open" }); const mathResult = evaluateMath(q); if (mathResult) localItems.push({ type: "math", label: mathResult, value: mathResult, meta: t("calculationResult"), action: "insert" }); if (localItems.length) renderMainSuggestions(localItems); else hideMainSuggestions("waiting for Google suggestions"); const googleSuggestions = await fetchGoogleSuggestions(q); const googleItems = googleSuggestions.filter(value => value.toLowerCase() !== q.toLowerCase()).filter(value => !localItems.some(item => item.label.toLowerCase() === value.toLowerCase())).slice(0, 7).map(value => ({ type: "google", label: value, value, meta: t("googleCandidate"), action: "insert" })); if (q !== normalizeSuggestionText(getEl("#searchBox")?.value || "")) { console.log("[MainSuggestion] Query changed before Google response; result ignored."); return; } renderMainSuggestions([...localItems, ...googleItems]); };
-const scheduleMainSuggestions = (query) => { const q = normalizeSuggestionText(query); if (mainSuggestionTimer) { clearTimeout(mainSuggestionTimer); mainSuggestionTimer = null; } if (googleSuggestionController) { googleSuggestionController.abort(); googleSuggestionController = null; } if (!q || q.startsWith("@")) { hideMainSuggestions(q.startsWith("@") ? "app-search active" : "empty query"); return; } const localItems = []; for (const app of getMainAccessCandidates(q)) localItems.push({ type: "app", label: app.name, value: app.name, url: app.url, icon: app.icon, meta: "アプリを開く", action: "open" }); const mathResult = evaluateMath(q); if (mathResult) localItems.push({ type: "math", label: mathResult, value: mathResult, meta: "計算結果", action: "insert" }); if (localItems.length) renderMainSuggestions(localItems); else hideMainSuggestions("no local candidate"); mainSuggestionTimer = setTimeout(() => { mainSuggestionTimer = null; buildMainSuggestionList(q).catch(error => console.error("[MainSuggestion] Build failed:", error)); }, GOOGLE_SUGGESTION_DELAY); console.log(`[MainSuggestion] Google request scheduled in ${GOOGLE_SUGGESTION_DELAY}ms: ${q}`); };
+const scheduleMainSuggestions = (query) => { const q = normalizeSuggestionText(query); if (mainSuggestionTimer) { clearTimeout(mainSuggestionTimer); mainSuggestionTimer = null; } if (googleSuggestionController) { googleSuggestionController.abort(); googleSuggestionController = null; } if (!q || q.startsWith("@")) { hideMainSuggestions(q.startsWith("@") ? "app-search active" : "empty query"); return; } const localItems = []; for (const app of getMainAccessCandidates(q)) localItems.push({ type: "app", label: app.name, value: app.name, url: app.url, icon: app.icon, meta: t("appOpen"), action: "open" }); const mathResult = evaluateMath(q); if (mathResult) localItems.push({ type: "math", label: mathResult, value: mathResult, meta: t("calculationResult"), action: "insert" }); if (localItems.length) renderMainSuggestions(localItems); else hideMainSuggestions("no local candidate"); mainSuggestionTimer = setTimeout(() => { mainSuggestionTimer = null; buildMainSuggestionList(q).catch(error => console.error("[MainSuggestion] Build failed:", error)); }, GOOGLE_SUGGESTION_DELAY); console.log(`[MainSuggestion] Google request scheduled in ${GOOGLE_SUGGESTION_DELAY}ms: ${q}`); };
 const applyMainSuggestion = (index = 0, mode = "tab") => { const item = mainSuggestionItems[index]; const sb = getEl("#searchBox"); if (!item || !sb) { console.error("[MainSuggestion] Cannot apply candidate: item or searchBox missing."); return false; } if (mode === "enter" && item.action === "open" && item.url) { updateHistory(item.label); console.log(`[MainSuggestion] Opening app: ${item.label}`); window.location.href = item.url; return true; } sb.value = item.value || item.label || ""; sb.focus(); const end = sb.value.length; try { sb.setSelectionRange(end, end); } catch {} scheduleMainSuggestions(sb.value); console.log(`[MainSuggestion] Candidate applied (${mode}): ${sb.value}`); return true; };
 const showIntelBox = (label, iconUrl, onActivate) => {
   const box = getEl("#intelBox");
@@ -1165,59 +1258,323 @@ const createSettingsSection = (parent, titleText) => { const section = document.
 const createSettingsLink = (parent, label, url) => { if (!parent) { console.error(`[Settings] Link button parent missing: ${label}`); return null; } if (!url) { console.error(`[Settings] Link URL missing: ${label}`); return null; } const button = document.createElement("button"); button.type = "button"; button.className = "newtab-settings-link"; button.textContent = label; button.title = label; button.addEventListener("click", () => { try { const opened = window.open(url, "_blank", "noopener,noreferrer"); if (!opened) { console.error(`[Settings] Could not open link: ${url}`); return; } console.log(`[Settings] Opened link: ${url}`); } catch (error) { console.error(`[Settings] Link open failed: ${url}`, error); } }); parent.appendChild(button); return button; };
 const createChoiceButton = (parent, label, value, currentValue, onSelect) => { const button = document.createElement("button"); button.type = "button"; button.className = "newtab-settings-choice"; button.textContent = label; button.dataset.value = value; button.setAttribute("aria-pressed", String(value === currentValue)); button.addEventListener("click", () => { if (typeof onSelect !== "function") { console.error(`[Settings] Choice handler missing: ${label}`); return; } onSelect(value); }); parent.appendChild(button); return button; };
 const refreshChoiceButtons = (group, selectedValue) => { if (!group) { console.error("[Settings] Choice group missing."); return; } group.querySelectorAll(".newtab-settings-choice").forEach((button) => { button.setAttribute("aria-pressed", String(button.dataset.value === selectedValue)); }); };
-const renderCustomShortcutDialogList = (listRoot, dialog) => { if (!listRoot) { console.error("[Settings] Custom shortcut list root missing."); return; } listRoot.replaceChildren(); for (const shortcut of customShortcutsCache) { const entry = document.createElement("div"); entry.className = "newtab-shortcut-entry"; const iconWrap = document.createElement("div"); iconWrap.className = "newtab-shortcut-entry-icon"; const iconUrl = customShortcutIconUrls.get(shortcut.id); if (iconUrl) { const img = document.createElement("img"); img.src = iconUrl; img.alt = ""; img.width = 32; img.height = 32; img.decoding = "async"; img.addEventListener("error", () => { console.error(`[Settings] Custom dialog icon failed: ${shortcut.name}`); img.remove(); }, { once: true }); iconWrap.appendChild(img); } else iconWrap.textContent = shortcut.name.slice(0, 1); const info = document.createElement("div"); info.className = "newtab-shortcut-entry-info"; const name = document.createElement("div"); name.className = "newtab-shortcut-entry-name"; name.textContent = shortcut.name; const url = document.createElement("div"); url.className = "newtab-shortcut-entry-url"; url.textContent = shortcut.url; info.append(name, url); const deleteButton = document.createElement("button"); deleteButton.type = "button"; deleteButton.className = "newtab-settings-danger"; deleteButton.textContent = t("delete"); deleteButton.addEventListener("click", async () => { const index = customShortcutsCache.findIndex(item => item.id === shortcut.id); if (index < 0) { console.error(`[Settings] Custom shortcut not found: ${shortcut.name}`); return; } const [removed] = customShortcutsCache.splice(index, 1); const saved = await saveCustomShortcuts(); await settingsDelete(`${CUSTOM_SHORTCUT_ICON_PREFIX}${removed.id}`); const iconUrlToRelease = customShortcutIconUrls.get(removed.id); if (iconUrlToRelease) { try { URL.revokeObjectURL(iconUrlToRelease); } catch (error) { console.error("[Settings] Icon URL revoke failed:", error); } customShortcutIconUrls.delete(removed.id); } if (!saved) { console.error(`[Settings] Custom shortcut metadata save failed after deleting: ${removed.name}`); return; } markSettingsChanged(); renderCustomShortcutDialogList(listRoot, dialog); renderShortcuts(window._iconMap || new Map()); console.log(`[Settings] Custom shortcut deleted: ${removed.name}`); }); entry.append(iconWrap, info, deleteButton); listRoot.appendChild(entry); } console.log(`[Settings] Custom shortcut dialog list rendered: ${customShortcutsCache.length} item(s).`); };
-const showCustomizeDialog = () => { createNewtabDialog(t("customize"), (content, dialog) => { const shortcutSection = createSettingsSection(content, t("shortcut")); const addRow = document.createElement("div"); addRow.className = "newtab-settings-row"; const urlInput = document.createElement("input"); urlInput.type = "url"; urlInput.placeholder = t("urlPlaceholder"); urlInput.autocomplete = "off"; urlInput.inputMode = "url"; const nameInput = document.createElement("input"); nameInput.type = "text"; nameInput.placeholder = t("labelPlaceholder"); nameInput.maxLength = 80; nameInput.autocomplete = "off"; const addButton = document.createElement("button"); addButton.type = "button"; addButton.className = "newtab-settings-action"; addButton.textContent = t("add"); const listRoot = document.createElement("div"); listRoot.className = "newtab-shortcut-list"; const addShortcut = async () => { const name = nameInput.value.trim(); const normalizedUrl = normalizeShortcutUrl(urlInput.value); if (!name) { console.error("[Settings] Custom shortcut add blocked: label is empty."); nameInput.focus(); return; } if (!normalizedUrl) { console.error("[Settings] Custom shortcut add blocked: invalid URL."); urlInput.focus(); return; } const existing = customShortcutsCache.find(shortcut => shortcut.url.toLowerCase() === normalizedUrl.toLowerCase()); if (existing) { console.error(`[Settings] Custom shortcut already exists: ${existing.name}`); return; } const id = typeof globalThis.crypto?.randomUUID === "function" ? globalThis.crypto.randomUUID() : `shortcut-${Date.now()}-${Math.random().toString(36).slice(2)}`; const iconKey = id; const shortcut = { id, name, url: normalizedUrl, iconKey }; const faviconSaved = await fetchAndStoreFavicon(id, normalizedUrl); if (!faviconSaved) console.error(`[Settings] Custom shortcut added without stored favicon: ${name}`); customShortcutsCache.unshift(shortcut); const saved = await saveCustomShortcuts(); if (!saved) { customShortcutsCache.shift(); await settingsDelete(`${CUSTOM_SHORTCUT_ICON_PREFIX}${iconKey}`); const orphanUrl = customShortcutIconUrls.get(id); if (orphanUrl) { try { URL.revokeObjectURL(orphanUrl); } catch (error) { console.error("[Settings] Orphan icon URL revoke failed:", error); } customShortcutIconUrls.delete(id); } console.error(`[Settings] Custom shortcut add failed: ${name}`); return; } markSettingsChanged(); urlInput.value = ""; nameInput.value = ""; renderCustomShortcutDialogList(listRoot, dialog); renderShortcuts(window._iconMap || new Map()); console.log(`[Settings] Custom shortcut added: ${name} -> ${normalizedUrl}`); urlInput.focus(); }; addButton.addEventListener("click", () => { addShortcut().catch(error => console.error("[Settings] Custom shortcut add error:", error)); }); urlInput.addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); addShortcut().catch(error => console.error("[Settings] Custom shortcut add error:", error)); } }); nameInput.addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); addShortcut().catch(error => console.error("[Settings] Custom shortcut add error:", error)); } }); addRow.append(urlInput, nameInput, addButton); shortcutSection.appendChild(addRow); shortcutSection.appendChild(listRoot); renderCustomShortcutDialogList(listRoot, dialog); 
-      const visibilitySection = createSettingsSection(content, t("visibleShortcuts"));
-      const visibilityHint = document.createElement("p");
-      visibilityHint.className = "newtab-settings-hint";
-      visibilityHint.textContent = t("visibleShortcutsHint");
 
-      const toggleList = document.createElement("div");
-      toggleList.className = "newtab-shortcut-toggle-list";
+/* ===== 設定ダイアログ（個人化 / 同期と管理 を1つにまとめたタブ式） ===== */
+const renderCustomShortcutDialogList = (listRoot, dialog, onChange) => { if (!listRoot) { console.error("[Settings] Custom shortcut list root missing."); return; } listRoot.replaceChildren(); for (const shortcut of customShortcutsCache) { const entry = document.createElement("div"); entry.className = "newtab-shortcut-entry"; const iconWrap = document.createElement("div"); iconWrap.className = "newtab-shortcut-entry-icon"; const iconUrl = customShortcutIconUrls.get(shortcut.id); if (iconUrl) { const img = document.createElement("img"); img.src = iconUrl; img.alt = ""; img.width = 32; img.height = 32; img.decoding = "async"; img.addEventListener("error", () => { console.error(`[Settings] Custom dialog icon failed: ${shortcut.name}`); img.remove(); }, { once: true }); iconWrap.appendChild(img); } else iconWrap.textContent = shortcut.name.slice(0, 1); const info = document.createElement("div"); info.className = "newtab-shortcut-entry-info"; const name = document.createElement("div"); name.className = "newtab-shortcut-entry-name"; name.textContent = shortcut.name; const url = document.createElement("div"); url.className = "newtab-shortcut-entry-url"; url.textContent = shortcut.url; info.append(name, url); const deleteButton = document.createElement("button"); deleteButton.type = "button"; deleteButton.className = "newtab-settings-danger"; deleteButton.textContent = t("delete"); deleteButton.addEventListener("click", async () => { const index = customShortcutsCache.findIndex(item => item.id === shortcut.id); if (index < 0) { console.error(`[Settings] Custom shortcut not found: ${shortcut.name}`); return; } const [removed] = customShortcutsCache.splice(index, 1); const saved = await saveCustomShortcuts(); await settingsDelete(`${CUSTOM_SHORTCUT_ICON_PREFIX}${removed.id}`); const iconUrlToRelease = customShortcutIconUrls.get(removed.id); if (iconUrlToRelease) { try { URL.revokeObjectURL(iconUrlToRelease); } catch (error) { console.error("[Settings] Icon URL revoke failed:", error); } customShortcutIconUrls.delete(removed.id); } if (!saved) { console.error(`[Settings] Custom shortcut metadata save failed after deleting: ${removed.name}`); return; } markSettingsChanged(); renderCustomShortcutDialogList(listRoot, dialog, onChange); renderShortcuts(window._iconMap || new Map()); if (typeof onChange === "function") onChange(); console.log(`[Settings] Custom shortcut deleted: ${removed.name}`); }); entry.append(iconWrap, info, deleteButton); listRoot.appendChild(entry); } console.log(`[Settings] Custom shortcut dialog list rendered: ${customShortcutsCache.length} item(s).`); };
 
-      for (const category of getShortcutCategories({ includeHidden: true })) {
-        if (!category.links.length) continue;
-        const heading = document.createElement("div");
-        heading.className = "newtab-shortcut-toggle-category";
-        heading.textContent = category.title;
-        toggleList.appendChild(heading);
+/* 個人化パネル */
+const buildCustomizePanel = (dialog) => {
+  const panel = document.createElement("div");
+  panel.className = "newtab-settings-panel";
 
-        for (const link of category.links) {
-          const key = getShortcutKey(link);
-          const label = document.createElement("label");
-          label.className = "newtab-shortcut-toggle";
+  const shortcutSection = createSettingsSection(panel, t("shortcut"));
+  const addRow = document.createElement("div");
+  addRow.className = "newtab-settings-row";
+  const urlInput = document.createElement("input");
+  urlInput.type = "url";
+  urlInput.placeholder = t("urlPlaceholder");
+  urlInput.autocomplete = "off";
+  urlInput.inputMode = "url";
+  const nameInput = document.createElement("input");
+  nameInput.type = "text";
+  nameInput.placeholder = t("labelPlaceholder");
+  nameInput.maxLength = 80;
+  nameInput.autocomplete = "off";
+  const addButton = document.createElement("button");
+  addButton.type = "button";
+  addButton.className = "newtab-settings-action";
+  addButton.textContent = t("add");
+  const listRoot = document.createElement("div");
+  listRoot.className = "newtab-shortcut-list";
 
-          const checkbox = document.createElement("input");
-          checkbox.type = "checkbox";
-          checkbox.checked = !hiddenShortcutKeys.has(key);
-          checkbox.addEventListener("change", async () => {
-            const ok = await setShortcutHidden(key, !checkbox.checked);
-            if (!ok) checkbox.checked = !checkbox.checked;
-          });
+  const refreshVisibilityList = () => { if (typeof panel.__refreshVisibilityList === "function") panel.__refreshVisibilityList(); };
 
-          const name = document.createElement("span");
-          name.textContent = link.name;
-          label.append(checkbox, name);
-          toggleList.appendChild(label);
-        }
+  const addShortcut = async () => {
+    const name = nameInput.value.trim();
+    const normalizedUrl = normalizeShortcutUrl(urlInput.value);
+    if (!name) { console.error("[Settings] Custom shortcut add blocked: label is empty."); nameInput.focus(); return; }
+    if (!normalizedUrl) { console.error("[Settings] Custom shortcut add blocked: invalid URL."); urlInput.focus(); return; }
+    const existing = customShortcutsCache.find(shortcut => shortcut.url.toLowerCase() === normalizedUrl.toLowerCase());
+    if (existing) { console.error(`[Settings] Custom shortcut already exists: ${existing.name}`); return; }
+    const id = typeof globalThis.crypto?.randomUUID === "function" ? globalThis.crypto.randomUUID() : `shortcut-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    const iconKey = id;
+    const shortcut = { id, name, url: normalizedUrl, iconKey };
+    const faviconSaved = await fetchAndStoreFavicon(id, normalizedUrl);
+    if (!faviconSaved) console.error(`[Settings] Custom shortcut added without stored favicon: ${name}`);
+    customShortcutsCache.unshift(shortcut);
+    const saved = await saveCustomShortcuts();
+    if (!saved) {
+      customShortcutsCache.shift();
+      await settingsDelete(`${CUSTOM_SHORTCUT_ICON_PREFIX}${iconKey}`);
+      const orphanUrl = customShortcutIconUrls.get(id);
+      if (orphanUrl) {
+        try { URL.revokeObjectURL(orphanUrl); } catch (error) { console.error("[Settings] Orphan icon URL revoke failed:", error); }
+        customShortcutIconUrls.delete(id);
       }
+      console.error(`[Settings] Custom shortcut add failed: ${name}`);
+      return;
+    }
+    markSettingsChanged();
+    urlInput.value = "";
+    nameInput.value = "";
+    renderCustomShortcutDialogList(listRoot, dialog, refreshVisibilityList);
+    renderShortcuts(window._iconMap || new Map());
+    refreshVisibilityList();
+    console.log(`[Settings] Custom shortcut added: ${name} -> ${normalizedUrl}`);
+    urlInput.focus();
+  };
 
-      const restoreButton = document.createElement("button");
-      restoreButton.type = "button";
-      restoreButton.className = "newtab-settings-action";
-      restoreButton.textContent = t("restoreShortcuts");
-      restoreButton.addEventListener("click", async () => {
-        const previous = new Set(hiddenShortcutKeys);
-        hiddenShortcutKeys.clear();
-        const saved = await saveHiddenShortcuts();
-        if (!saved) { hiddenShortcutKeys = previous; console.error("[Settings] Restore shortcuts failed."); return; }
-        toggleList.querySelectorAll("input[type=checkbox]").forEach(c => { c.checked = true; });
-        markSettingsChanged();
-        renderShortcuts(window._iconMap || new Map());
+  addButton.addEventListener("click", () => { addShortcut().catch(error => console.error("[Settings] Custom shortcut add error:", error)); });
+  urlInput.addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); addShortcut().catch(error => console.error("[Settings] Custom shortcut add error:", error)); } });
+  nameInput.addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); addShortcut().catch(error => console.error("[Settings] Custom shortcut add error:", error)); } });
+  addRow.append(urlInput, nameInput, addButton);
+  shortcutSection.appendChild(addRow);
+  shortcutSection.appendChild(listRoot);
+  renderCustomShortcutDialogList(listRoot, dialog, refreshVisibilityList);
+
+  /* ショートカットの表示設定：検索欄で一致したものだけ表示。非表示のものは常に表示 */
+  const visibilitySection = createSettingsSection(panel, t("visibleShortcuts"));
+  const visibilityHint = document.createElement("p");
+  visibilityHint.className = "newtab-settings-hint";
+  visibilityHint.textContent = t("visibleShortcutsHint");
+
+  const searchInput = document.createElement("input");
+  searchInput.type = "search";
+  searchInput.placeholder = t("searchShortcuts");
+  searchInput.autocomplete = "off";
+  searchInput.className = "newtab-shortcut-search";
+
+  const toggleList = document.createElement("div");
+  toggleList.className = "newtab-shortcut-toggle-list";
+
+  const renderVisibilityList = () => {
+    const query = searchInput.value.trim().toLowerCase();
+    toggleList.replaceChildren();
+    let shownCount = 0;
+
+    for (const category of getShortcutCategories({ includeHidden: true })) {
+      const matches = category.links.filter((link) => {
+        if (isShortcutHidden(link)) return true;
+        return query !== "" && String(link.name).toLowerCase().includes(query);
       });
+      if (matches.length === 0) continue;
 
-      visibilitySection.append(visibilityHint, toggleList, restoreButton);
-const appearanceSection = createSettingsSection(content, t("appearance")); const wallpaperRow = document.createElement("div"); wallpaperRow.className = "newtab-settings-row"; createSettingsLink(wallpaperRow, t("changeWallpaper"), "https://search3958.github.io/project/images/2/"); appearanceSection.appendChild(wallpaperRow); }); console.log("[Settings] Customize dialog requested."); };
+      const heading = document.createElement("div");
+      heading.className = "newtab-shortcut-toggle-category";
+      heading.textContent = category.title;
+      toggleList.appendChild(heading);
+
+      for (const link of matches) {
+        const key = getShortcutKey(link);
+        const label = document.createElement("label");
+        label.className = "newtab-shortcut-toggle";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = !isShortcutHidden(link);
+        checkbox.addEventListener("change", async () => {
+          const ok = await setShortcutHidden(key, !checkbox.checked);
+          if (!ok) checkbox.checked = !checkbox.checked;
+          renderVisibilityList();
+        });
+
+        const name = document.createElement("span");
+        name.textContent = link.name;
+        label.append(checkbox, name);
+        toggleList.appendChild(label);
+        shownCount += 1;
+      }
+    }
+
+    if (shownCount === 0) {
+      const empty = document.createElement("p");
+      empty.className = "newtab-settings-hint";
+      empty.textContent = t("shortcutNoMatch");
+      toggleList.appendChild(empty);
+    }
+    console.log(`[Settings] Visibility list rendered: ${shownCount} item(s), query="${query}".`);
+  };
+
+  panel.__refreshVisibilityList = renderVisibilityList;
+  searchInput.addEventListener("input", renderVisibilityList);
+
+  const restoreButton = document.createElement("button");
+  restoreButton.type = "button";
+  restoreButton.className = "newtab-settings-action";
+  restoreButton.textContent = t("restoreShortcuts");
+  restoreButton.addEventListener("click", async () => {
+    const previous = new Set(hiddenShortcutKeys);
+    hiddenShortcutKeys.clear();
+    const saved = await saveHiddenShortcuts();
+    if (!saved) { hiddenShortcutKeys = previous; console.error("[Settings] Restore shortcuts failed."); return; }
+    markSettingsChanged();
+    renderShortcuts(window._iconMap || new Map());
+    renderVisibilityList();
+  });
+
+  visibilitySection.append(visibilityHint, searchInput, toggleList, restoreButton);
+  renderVisibilityList();
+
+  const appearanceSection = createSettingsSection(panel, t("appearance"));
+  const wallpaperRow = document.createElement("div");
+  wallpaperRow.className = "newtab-settings-row";
+  createSettingsLink(wallpaperRow, t("changeWallpaper"), "https://search3958.github.io/project/images/2/");
+  appearanceSection.appendChild(wallpaperRow);
+
+  return panel;
+};
+
+/* 同期と管理パネル（中身は読み込み後に差し込む） */
+const buildManagementContent = (panel, dialog, loggedIn, extensions, reopenSettings) => {
+  const syncOn = loggedIn && isSyncEnabled();
+
+  const newtabSection = createSettingsSection(panel, t("saetab"));
+  const newtabLinks = document.createElement("div");
+  newtabLinks.className = "newtab-settings-links";
+  createSettingsLink(newtabLinks, t("settingsDetails"), "https://search3958.github.io/i/saetab/");
+  createSettingsLink(newtabLinks, t("simpleVersion"), "https://search3958.github.io/newtab/newtab-simple");
+  newtabSection.appendChild(newtabLinks);
+
+  const accountSection = createSettingsSection(panel, t("account"));
+  const accountButton = document.createElement("button");
+  accountButton.type = "button";
+  accountButton.className = "newtab-settings-action";
+  accountButton.textContent = loggedIn ? t("accountManage") : t("login");
+  accountButton.addEventListener("click", () => {
+    if (loggedIn) window.open(ACCOUNT_URL, "_blank", "noopener,noreferrer");
+    else loginWithPopup().catch((error) => console.error("[Account] Login error:", error));
+  });
+  accountSection.appendChild(accountButton);
+
+  const syncTitle = document.createElement("span");
+  syncTitle.textContent = t("syncLabel");
+  const syncChoices = document.createElement("div");
+  syncChoices.className = "newtab-settings-row";
+  createChoiceButton(syncChoices, t("syncOn"), "true", String(syncOn), () => setSyncEnabledFromUI(true, { syncChoices, dialog }));
+  createChoiceButton(syncChoices, t("syncOff"), "false", String(syncOn), () => setSyncEnabledFromUI(false, { syncChoices, dialog }));
+  accountSection.append(syncTitle, syncChoices);
+  if (!loggedIn) {
+    const hint = document.createElement("p");
+    hint.className = "newtab-settings-hint";
+    hint.textContent = t("syncNeedsLogin");
+    accountSection.appendChild(hint);
+  }
+
+  const extensionSection = createSettingsSection(panel, t("extensions"));
+  if (extensions.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "newtab-settings-hint";
+    empty.textContent = t("extensionsEmpty");
+    extensionSection.appendChild(empty);
+  }
+  for (const ext of extensions) {
+    const row = document.createElement("div");
+    row.className = "newtab-settings-row";
+    const name = document.createElement("span");
+    name.textContent = ext.name;
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className = "newtab-settings-danger";
+    deleteButton.textContent = t("delete");
+    deleteButton.addEventListener("click", async () => {
+      if (!window.confirm(t("extensionDeleteConfirm").replace("{name}", ext.name))) return;
+      try { await deleteExtension(ext.id); }
+      catch (error) { console.error("[Ext] Delete failed:", error); return; }
+      await reopenSettings("management");
+    });
+    row.append(name, deleteButton);
+    extensionSection.appendChild(row);
+  }
+  const extensionLinks = document.createElement("div");
+  extensionLinks.className = "newtab-settings-links";
+  createSettingsLink(extensionLinks, t("extensionsBrowse"), "https://search3958.github.io/newtab/extensions/");
+  extensionSection.appendChild(extensionLinks);
+
+  const dataSection = createSettingsSection(panel, t("data"));
+  const resetDeviceButton = document.createElement("button");
+  resetDeviceButton.type = "button";
+  resetDeviceButton.className = "newtab-settings-action";
+  resetDeviceButton.textContent = t("resetSettings");
+  resetDeviceButton.addEventListener("click", () => { resetNewtabSettings(false).catch((error) => console.error("[Settings] Reset error:", error)); });
+  dataSection.appendChild(resetDeviceButton);
+
+  const resetAllButton = document.createElement("button");
+  resetAllButton.type = "button";
+  resetAllButton.className = "newtab-settings-danger";
+  resetAllButton.textContent = t("resetAllDevices");
+  resetAllButton.dataset.syncRequired = "true";
+  resetAllButton.hidden = !syncOn;
+  resetAllButton.style.display = syncOn ? "" : "none";
+  resetAllButton.addEventListener("click", () => {
+    if (!isSyncEnabled()) { console.error("[Settings] All-device reset blocked: sync is off."); return; }
+    resetNewtabSettings(true).catch((error) => console.error("[Settings] Reset error:", error));
+  });
+  dataSection.appendChild(resetAllButton);
+
+  const deleteHistoryButton = document.createElement("button");
+  deleteHistoryButton.type = "button";
+  deleteHistoryButton.className = "newtab-settings-danger";
+  deleteHistoryButton.textContent = t("deleteHistory");
+  deleteHistoryButton.addEventListener("click", deleteSearchHistory);
+  dataSection.appendChild(deleteHistoryButton);
+
+  const infoSection = createSettingsSection(panel, t("information"));
+  const infoLinks = document.createElement("div");
+  infoLinks.className = "newtab-settings-links";
+  createSettingsLink(infoLinks, t("termsPrivacy"), "https://search3958.github.io/policies/");
+  createSettingsLink(infoLinks, t("aboutMe"), "https://search3958.github.io/");
+  createSettingsLink(infoLinks, t("language"), "https://search3958.github.io/accounts/lang?next=https://search3958.github.io/newtab/");
+  infoSection.appendChild(infoLinks);
+  console.log(`[Settings] Management panel loaded: loggedIn=${loggedIn}, extensions=${extensions.length}, sync=${syncOn}.`);
+};
+
+/* 設定ダイアログを開く。initialTab は "customize"（個人化）か "management"（同期と管理） */
+const showSettingsDialog = async (initialTab = "customize") => {
+  let managementPanel = null;
+  let dialogContent = null;
+
+  const dialog = createNewtabDialog(t("settings"), (content, dialogEl) => {
+    dialogContent = content;
+    const tabBar = document.createElement("div");
+    tabBar.className = "newtab-settings-row newtab-settings-tabs";
+
+    const customizePanel = buildCustomizePanel(dialogEl);
+    managementPanel = document.createElement("div");
+    managementPanel.className = "newtab-settings-panel";
+    const loading = document.createElement("p");
+    loading.className = "newtab-settings-hint";
+    loading.textContent = "…";
+    loading.setAttribute("aria-live", "polite");
+    managementPanel.appendChild(loading);
+
+    const panels = { customize: customizePanel, management: managementPanel };
+    const selectTab = (name) => {
+      for (const [key, el] of Object.entries(panels)) el.hidden = key !== name;
+      tabBar.querySelectorAll(".newtab-settings-choice").forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.value === name));
+      });
+    };
+    createChoiceButton(tabBar, t("tabCustomize"), "customize", initialTab, selectTab);
+    createChoiceButton(tabBar, t("tabManagement"), "management", initialTab, selectTab);
+
+    content.append(tabBar, customizePanel, managementPanel);
+    selectTab(initialTab === "management" ? "management" : "customize");
+  });
+
+  if (!dialog || !managementPanel) {
+    console.error("[Settings] Settings dialog could not be created.");
+    return;
+  }
+
+  const [loggedIn, extensions] = await Promise.all([isLoggedIn(), listExtensionsSafe()]);
+  if (!document.body.contains(dialog) || dialog.dataset.closing === "true") {
+    console.log("[Settings] Management content load ignored: dialog is no longer open.");
+    return;
+  }
+  managementPanel.replaceChildren();
+  buildManagementContent(managementPanel, dialog, loggedIn, extensions, showSettingsDialog);
+  console.log(`[Settings] Settings dialog opened (tab=${initialTab}).`);
+};
 
 /* ===== アカウント同期（client-service.js は必要になったときだけ読み込む） ===== */
 const readNumber = (key) => { try { const n = Number(localStorage.getItem(key)); return Number.isFinite(n) ? n : 0; } catch { return 0; } };
@@ -1265,10 +1622,10 @@ const result = await OF8.login();
 const saved = writeLocal(SYNC_ENABLED_KEY, "true");
 if (!saved) console.error("[Account] Login succeeded, but the default sync setting could not be saved.");
 console.log(`[Account] Logged in: ${result?.account?.name || ""}`);
-// Do not wait for network synchronization before refreshing the management dialog.
+// Do not wait for network synchronization before refreshing the settings dialog.
 syncOnOpen().catch((error) => console.error("[Sync] Post-login sync failed:", error));
 } catch (error) { console.error("[Account] Login failed:", error); }
-await showManagementDialog();
+await showSettingsDialog("management");
 };
 
 /* --- 検索履歴の同期（SaeTab起動時のみ） --- */
@@ -1582,132 +1939,18 @@ console.error(`[Ext] Failed: ${record.name}`, error);
 }
 };
 
-/* --- 管理ダイアログ（ログイン状態で表示が自動で切り替わる） --- */
-const showManagementDialog = async () => {
-let dialogContent = null;
-const dialog = createNewtabDialog(t("managementTitle"), (content) => {
-dialogContent = content;
-const loading = document.createElement("p");
-loading.className = "newtab-settings-hint";
-loading.textContent = "…";
-loading.setAttribute("aria-live", "polite");
-content.appendChild(loading);
-});
-if (!dialog || !dialogContent) {
-console.error("[Settings] Management dialog could not be created.");
-return;
-}
+const setupSettingsControls = () => {
+  // 「設定」ボタンを1つに統合。#settingsBtn が無ければ従来の #managementBtn を使う
+  const settingsBtn = getEl("#settingsBtn") || getEl("#managementBtn");
+  const legacyCustomizeBtn = getEl("#customizeBtn");
+  if (legacyCustomizeBtn && legacyCustomizeBtn !== settingsBtn) legacyCustomizeBtn.remove();
 
-// The shell above is visible before either login verification or IndexedDB extension loading.
-const [loggedIn, extensions] = await Promise.all([isLoggedIn(), listExtensionsSafe()]);
-if (!document.body.contains(dialog) || dialog.dataset.closing === "true") {
-console.log("[Settings] Management content load ignored: dialog is no longer open.");
-return;
-}
-while (dialogContent.children.length > 1) dialogContent.lastElementChild.remove();
-const syncOn = loggedIn && isSyncEnabled();
+  if (!settingsBtn) console.error("[Settings] Required element not found: #settingsBtn");
+  else settingsBtn.addEventListener("click", () => { showSettingsDialog("customize").catch((error) => console.error("[Settings] Open failed:", error)); });
 
-const newtabSection = createSettingsSection(dialogContent, t("saetab"));
-const newtabLinks = document.createElement("div");
-newtabLinks.className = "newtab-settings-links";
-createSettingsLink(newtabLinks, t("settingsDetails"), "https://search3958.github.io/i/saetab/");
-createSettingsLink(newtabLinks, t("simpleVersion"), "https://search3958.github.io/newtab/newtab-simple");
-newtabSection.appendChild(newtabLinks);
-
-const accountSection = createSettingsSection(dialogContent, t("account"));
-const accountButton = document.createElement("button");
-accountButton.type = "button";
-accountButton.className = "newtab-settings-action";
-accountButton.textContent = loggedIn ? t("accountManage") : t("login");
-accountButton.addEventListener("click", () => {
-if (loggedIn) window.open(ACCOUNT_URL, "_blank", "noopener,noreferrer");
-else loginWithPopup().catch((error) => console.error("[Account] Login error:", error));
-});
-accountSection.appendChild(accountButton);
-
-const syncTitle = document.createElement("span");
-syncTitle.textContent = t("syncLabel");
-const syncChoices = document.createElement("div");
-syncChoices.className = "newtab-settings-row";
-createChoiceButton(syncChoices, t("syncOn"), "true", String(syncOn), () => setSyncEnabledFromUI(true, { syncChoices, dialog }));
-createChoiceButton(syncChoices, t("syncOff"), "false", String(syncOn), () => setSyncEnabledFromUI(false, { syncChoices, dialog }));
-accountSection.append(syncTitle, syncChoices);
-if (!loggedIn) {
-const hint = document.createElement("p");
-hint.className = "newtab-settings-hint";
-hint.textContent = t("syncNeedsLogin");
-accountSection.appendChild(hint);
-}
-
-const extensionSection = createSettingsSection(dialogContent, t("extensions"));
-if (extensions.length === 0) {
-const empty = document.createElement("p");
-empty.className = "newtab-settings-hint";
-empty.textContent = t("extensionsEmpty");
-extensionSection.appendChild(empty);
-}
-for (const ext of extensions) {
-const row = document.createElement("div");
-row.className = "newtab-settings-row";
-const name = document.createElement("span");
-name.textContent = ext.name;
-const deleteButton = document.createElement("button");
-deleteButton.type = "button";
-deleteButton.className = "newtab-settings-danger";
-deleteButton.textContent = t("delete");
-deleteButton.addEventListener("click", async () => {
-if (!window.confirm(t("extensionDeleteConfirm").replace("{name}", ext.name))) return;
-try { await deleteExtension(ext.id); }
-catch (error) { console.error("[Ext] Delete failed:", error); return; }
-await showManagementDialog();
-});
-row.append(name, deleteButton);
-extensionSection.appendChild(row);
-}
-const extensionLinks = document.createElement("div");
-extensionLinks.className = "newtab-settings-links";
-createSettingsLink(extensionLinks, t("extensionsBrowse"), "https://search3958.github.io/newtab/extensions/");
-extensionSection.appendChild(extensionLinks);
-
-const dataSection = createSettingsSection(dialogContent, t("data"));
-const resetDeviceButton = document.createElement("button");
-resetDeviceButton.type = "button";
-resetDeviceButton.className = "newtab-settings-action";
-resetDeviceButton.textContent = t("resetSettings");
-resetDeviceButton.addEventListener("click", () => { resetNewtabSettings(false).catch((error) => console.error("[Settings] Reset error:", error)); });
-dataSection.appendChild(resetDeviceButton);
-
-const resetAllButton = document.createElement("button");
-resetAllButton.type = "button";
-resetAllButton.className = "newtab-settings-danger";
-resetAllButton.textContent = t("resetAllDevices");
-resetAllButton.dataset.syncRequired = "true";
-resetAllButton.hidden = !syncOn;
-resetAllButton.style.display = syncOn ? "" : "none";
-resetAllButton.addEventListener("click", () => {
-if (!isSyncEnabled()) { console.error("[Settings] All-device reset blocked: sync is off."); return; }
-resetNewtabSettings(true).catch((error) => console.error("[Settings] Reset error:", error));
-});
-dataSection.appendChild(resetAllButton);
-
-const deleteHistoryButton = document.createElement("button");
-deleteHistoryButton.type = "button";
-deleteHistoryButton.className = "newtab-settings-danger";
-deleteHistoryButton.textContent = t("deleteHistory");
-deleteHistoryButton.addEventListener("click", deleteSearchHistory);
-dataSection.appendChild(deleteHistoryButton);
-
-const infoSection = createSettingsSection(dialogContent, t("information"));
-const infoLinks = document.createElement("div");
-infoLinks.className = "newtab-settings-links";
-createSettingsLink(infoLinks, t("termsPrivacy"), "https://search3958.github.io/policies/");
-createSettingsLink(infoLinks, t("aboutMe"), "https://search3958.github.io/");
-createSettingsLink(infoLinks, t("language"), "https://search3958.github.io/accounts/lang?next=https://search3958.github.io/newtab/");
-infoSection.appendChild(infoLinks);
-console.log(`[Settings] Management dialog content loaded: loggedIn=${loggedIn}, extensions=${extensions.length}, sync=${syncOn}.`);
+  document.addEventListener("keydown", (event) => { if (event.key !== "Escape") return; const dialog = document.querySelector(".newtab-dialog"); if (dialog) { event.preventDefault(); closeNewtabDialog(dialog, "Escape"); } });
+  console.log("[Settings] Settings controls initialized.");
 };
-
-const setupSettingsControls = () => { const customizeBtn = getEl("#customizeBtn"); const managementBtn = getEl("#managementBtn"); if (!customizeBtn) console.error("[Settings] Required element not found: #customizeBtn"); else customizeBtn.addEventListener("click", showCustomizeDialog); if (!managementBtn) console.error("[Settings] Required element not found: #managementBtn"); else managementBtn.addEventListener("click", showManagementDialog); document.addEventListener("keydown", (event) => { if (event.key !== "Escape") return; const dialog = document.querySelector(".newtab-dialog"); if (dialog) { event.preventDefault(); closeNewtabDialog(dialog, "Escape"); } }); console.log("[Settings] Settings controls initialized."); };
 const getRequiredElement = (selector) => { const el = document.querySelector(selector); if (!el) console.error(`[Shortcut] Required element not found: ${selector}`); return el; };
 const createShortcut = (link, iconMap, categoryTitle = "") => {
 if (!link || typeof link !== "object" || !link.name || !link.url) {
@@ -1720,6 +1963,7 @@ anchor.href = link.url;
 anchor.rel = "noopener noreferrer";
 anchor.dataset.shortcutName = String(link.name);
 anchor.dataset.shortcutCategory = String(categoryTitle || "");
+anchor.dataset.shortcutKey = getShortcutKey(link);
 anchor.setAttribute("aria-label", categoryTitle ? `${link.name} — ${categoryTitle}` : String(link.name));
 
 const box = document.createElement("div");
@@ -1747,9 +1991,7 @@ console.error(`[Shortcut] Icon URL unavailable: ${link.name}`);
 }
 box.appendChild(iconContainer);
 anchor.appendChild(box);
-  anchor.dataset.shortcutKey = getShortcutKey(link);
 return anchor;
-anchor.dataset.shortcutKey = getShortcutKey(link);
 };
 
 const setupShortcutInteractions = (root) => {
@@ -2097,7 +2339,7 @@ console.error("[ShortcutDepth] Missing horizontal measurement; using center vert
 } else {
 const horizontalDistance = itemCenterX - viewportCenterX;
 const normalizedHorizontalDistance = clamp(Math.abs(horizontalDistance) / horizontalRange, 0, 1);
-/* Power 5 keeps the center almost unchanged and strengthens vertical travel near the sides. */
+/* Power 3 keeps the center almost unchanged and strengthens vertical travel near the sides. */
 horizontalProgress = getPowerProgress(normalizedHorizontalDistance, HORIZONTAL_CURVE_POWER);
 }
 }
@@ -2105,7 +2347,7 @@ horizontalProgress = getPowerProgress(normalizedHorizontalDistance, HORIZONTAL_C
 /*
  * The horizontal curve is converted into extra Y travel, not an X translation.
  * Its additional vertical component is 2x at the horizontal center and 3x
- * near the safe outer edge: 20px * (2 + horizontalProgress).
+ * near the safe outer edge: 150px * (2 + horizontalProgress) at full vertical progress.
  * This component also follows the vertical curve, so the focus line itself
  * remains stationary and the layout flow is never modified.
  */
@@ -2469,7 +2711,7 @@ const createShortcutAd = () => {
   wrapper.className = "main-shortcut-ad";
   wrapper.style.cssText = "width:100%;display:flex;justify-content:center;";
 
-const ad = document.createElement("ins");
+  const ad = document.createElement("ins");
   ad.className = "adsbygoogle";
   ad.style.display = "block";
   ad.dataset.adClient = ADSENSE_CLIENT;
@@ -2479,7 +2721,6 @@ const ad = document.createElement("ins");
   wrapper.appendChild(ad);
   console.log(`[ShortcutAd] Ad slot created: ${ADSENSE_SLOT}`);
   return wrapper;
-
 };
 const requestShortcutAds = async (root) => {
 if (!root) { console.error("[ShortcutAd] Root element is missing."); return; }
@@ -2627,7 +2868,7 @@ const renderShortcutRows = () => {
 
   setupShortcutInteractions(root);
   setupShortcutDepthEffect(root);
-    setupShortcutHideGesture(root);
+  setupShortcutHideGesture(root);
   console.log(`[Shortcut] Rendered ${renderedShortcutCount} shortcut(s) in JS-managed rows; skipped ${skippedCategoryCount} invalid category(ies).`);
 };
 const setupSearchAndHistory = () => {
@@ -2724,7 +2965,8 @@ const init = async () => {
   }
 
   await wallpaperTask;
-  try { await loadCustomShortcutData(); } catch (error) { customShortcutsCache = []; console.error("[Settings] Custom shortcut init failed:", error); }  try { await loadHiddenShortcuts(); } catch (error) { hiddenShortcutKeys = new Set(); console.error("[Settings] Hidden shortcut init failed:", error); }
+  try { await loadCustomShortcutData(); } catch (error) { customShortcutsCache = []; console.error("[Settings] Custom shortcut init failed:", error); }
+  try { await loadHiddenShortcuts(); } catch (error) { hiddenShortcutKeys = new Set(); console.error("[Settings] Hidden shortcut init failed:", error); }
   applyUILanguage();
   applyAppearanceSettings();
 

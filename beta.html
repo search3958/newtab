@@ -505,7 +505,7 @@ input::placeholder {
     justify-content: center;
     padding: 16px;
     box-sizing: border-box;
-    background: rgba(0, 0, 0, 0.38);
+    background: rgba(0, 0, 0, 0.2);
     opacity: 0;
     transition: opacity 0.16s ease;
 }
@@ -524,16 +524,16 @@ input::placeholder {
 
 .newtab-dialog-content {
     width: min(520px, 100%);
-    max-height: min(82vh, 760px);
+    height: min(55vh, 560px);
     overflow-y: auto;
     position: relative;
     box-sizing: border-box;
     padding: 16px;
     border-radius: 48px;
         corner-shape: superellipse(1.6);
-    background: #fff;
+    background: #EEF2F0;
     color: #111;
-    box-shadow: 0 14px 80px #000a;
+    box-shadow: 0 14px 80px #0004;
     transform: scale(0.96);
     opacity: 0;
     transition: transform 0.16s ease, opacity 0.16s ease;
@@ -570,6 +570,7 @@ input::placeholder {
     font-weight: 400;
 }
 
+
 .newtab-dialog-close {
     flex: 0 0 auto;
     width: 40px;
@@ -577,7 +578,7 @@ input::placeholder {
     padding: 0;
     border: 0;
     border-radius: 50%;
-    background: rgba(0, 0, 0, 0.06);
+    background: #fff;
     color: inherit;
     font: inherit;
     font-size: 22px;
@@ -686,31 +687,27 @@ input::placeholder {
     flex-wrap: wrap;
 }
 
-.newtab-settings-row > input {
+.newtab-settings-row > input,.newtab-shortcut-search {
     min-width: 0;
     flex: 1 1 180px;
     height: 38px;
     box-sizing: border-box;
     padding: 0 11px;
     border: 1px solid rgba(0, 0, 0, 0.13);
-    border-radius: 10px;
+    border-radius: 99px;
     background: rgba(255, 255, 255, 0.9);
     color: inherit;
     font: inherit;
     outline: none;
 }
 
-.newtab-settings-row > input:focus {
-    border-color: rgba(24, 90, 242, 0.65);
-    box-shadow: 0 0 0 3px rgba(24, 90, 242, 0.1);
+.newtab-settings-row > input:focus,.newtab-shortcut-search:focus {
+    box-shadow: 0 1px 3px #0001;
+}
+.newtab-shortcut-search{
+    flex:unset;
 }
 
-@media (prefers-color-scheme: dark) {
-    .newtab-settings-row > input {
-        border-color: rgba(255, 255, 255, 0.15);
-        background: rgba(0, 0, 0, 0.22);
-    }
-}
 
 .newtab-settings-links {
     display: flex;
@@ -723,13 +720,13 @@ input::placeholder {
 .newtab-settings-choice,
 .newtab-settings-danger,
 .newtab-settings-link {
-    flex: 0 0 auto;
+    flex: 1;
     min-height: 38px;
     box-sizing: border-box;
     border: 0;
-    border-radius: 10px;
+    border-radius: 99px;
     padding: 8px 12px;
-    background: rgba(0, 0, 0, 0.068);
+    background: #fff;
     color: #000000;
     font: inherit;
     font-size: 14px;
@@ -758,26 +755,47 @@ input::placeholder {
 }
 
 .newtab-settings-choice[aria-pressed="true"] {
-    background: rgb(0, 255, 123);
-    color: #000000;
+    background: #496;
+    color: #fff;
 }
 
 .newtab-settings-danger {
     background: rgb(221, 0, 0);
-    color: #ffffff;
+    color: #fff;
 }
 
 .newtab-settings-danger:hover {
     background: rgb(189, 0, 0);
 }
 
+.newtab-settings-tabs button{
+    background:#0000!important;
+    color:#000!important;
+    margin-bottom:8px;
+    border-radius:0;
+}
+.newtab-settings-tabs .newtab-settings-choice[aria-pressed="true"]{
+    box-shadow:0 3px 0 -1px #496;
+}
+
 @media (prefers-color-scheme: dark) {
     .newtab-settings-action,
     .newtab-settings-choice,
     .newtab-settings-link {
-        background: rgba(0, 0, 0, 0.417);
+        background: #000;
         color: #ffffff;
     }
+    .newtab-settings-tabs button{
+    color:#ffffff!important;
+}
+.newtab-settings-tabs .newtab-settings-choice[aria-pressed="true"]{
+    box-shadow:0 3px 0 -1px #7FB;
+}
+.newtab-settings-choice[aria-pressed="true"]{
+    background:#7FB;
+    color:#000;
+}
+
 
 }
 
@@ -961,10 +979,6 @@ input::placeholder {
 <path d="M3.01172 5.5C4.12277 5.50004 5.02344 6.39545 5.02344 7.5C5.02344 8.60455 4.12277 9.49996 3.01172 9.5C1.90079 9.49982 1 8.60446 1 7.5C1 6.39554 1.90079 5.50018 3.01172 5.5ZM3.01172 6.40039C2.39286 6.40057 1.89941 6.89757 1.89941 7.5C1.89941 8.10243 2.39286 8.59943 3.01172 8.59961C3.6307 8.59957 4.12305 8.10251 4.12305 7.5C4.12305 6.89749 3.6307 6.40043 3.01172 6.40039ZM9 7.0498C9.2485 7.04984 9.4502 7.25149 9.4502 7.5C9.4502 7.74851 9.2485 7.95016 9 7.9502H6.0293C5.78094 7.94999 5.58008 7.7484 5.58008 7.5C5.58008 7.2516 5.78094 7.05001 6.0293 7.0498H9ZM7.98828 1.5C9.09921 1.50018 10 2.39554 10 3.5C10 4.60446 9.09921 5.49982 7.98828 5.5C6.87723 5.49996 5.97656 4.60455 5.97656 3.5C5.97656 2.39545 6.87723 1.50004 7.98828 1.5ZM7.98828 2.40039C7.3693 2.40043 6.87695 2.89749 6.87695 3.5C6.87695 4.10251 7.3693 4.59957 7.98828 4.59961C8.60714 4.59943 9.10059 4.10243 9.10059 3.5C9.10059 2.89757 8.60714 2.40057 7.98828 2.40039ZM4.9707 3.0498C5.21906 3.05001 5.41992 3.2516 5.41992 3.5C5.41992 3.7484 5.21906 3.94999 4.9707 3.9502H2C1.7515 3.95016 1.5498 3.74851 1.5498 3.5C1.5498 3.25149 1.7515 3.04984 2 3.0498H4.9707Z" fill="black" style="fill:black;fill-opacity:1;"/>
 </svg>
 <span data-i18n="management">同期と管理</span></button>
-    <button class="search-btn" style="--b:color(display-p3 0.069 1 0.398 / 1)" id="customizeBtn"><svg width="22" height="22" viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M5.00196 2.0957C5.22395 1.67253 5.87486 1.70249 6.03614 2.18555C6.47332 3.49709 7.50292 4.52669 8.81446 4.96387C9.32944 5.1358 9.32944 5.8642 8.81446 6.03613C7.50292 6.47331 6.47332 7.50291 6.03614 8.81445C5.8642 9.32944 5.13581 9.32944 4.96387 8.81445C4.52669 7.50291 3.4971 6.47331 2.18555 6.03613C1.67057 5.8642 1.67057 5.1358 2.18555 4.96387L2.42872 4.875C3.62394 4.39686 4.55405 3.41503 4.96387 2.18555L5.00196 2.0957ZM5.50001 3.21777C4.99557 4.19786 4.19787 4.99556 3.21778 5.5C4.19761 6.00431 4.99555 6.80151 5.50001 7.78125C6.00434 6.80177 6.80178 6.00433 7.78126 5.5C6.80152 4.99554 6.00431 4.1976 5.50001 3.21777Z" fill="black" style="fill:black;fill-opacity:1;"/>
-</svg>
-<span data-i18n="customize">カスタマイズ</span></button>
     <button class="search-btn" style="--b:color(display-p3 0 0.866 1 / 1)" id="clearHistory"><svg width="22" height="22" viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M5.5 1.5498C7.68152 1.5498 9.4502 3.31848 9.4502 5.5C9.4502 7.68152 7.68152 9.4502 5.5 9.4502C3.31848 9.4502 1.5498 7.68152 1.5498 5.5C1.5498 3.31848 3.31848 1.5498 5.5 1.5498ZM5.5 2.4502C3.81553 2.4502 2.4502 3.81553 2.4502 5.5C2.4502 7.18447 3.81553 8.5498 5.5 8.5498C7.18447 8.5498 8.5498 7.18447 8.5498 5.5C8.5498 3.81553 7.18447 2.4502 5.5 2.4502ZM5.5 3.0498C5.74853 3.0498 5.9502 3.25147 5.9502 3.5V4.96484C5.9502 5.10389 5.95009 5.17781 5.95508 5.23145C5.95592 5.24046 5.95723 5.24761 5.95801 5.25293C5.9621 5.25671 5.96725 5.26277 5.97559 5.26953C6.01745 5.30345 6.07948 5.34563 6.19531 5.42285L7.25 6.12598C7.45642 6.26394 7.51178 6.54336 7.37402 6.75C7.23606 6.95642 6.95664 7.01178 6.75 6.87402L5.69531 6.1709C5.59331 6.1029 5.49098 6.03503 5.40918 5.96875C5.32013 5.89655 5.22965 5.80687 5.16211 5.68066C5.09459 5.55446 5.07024 5.42956 5.05957 5.31543C5.04978 5.21046 5.0498 5.0876 5.0498 4.96484V3.5C5.0498 3.25147 5.25147 3.0498 5.5 3.0498Z" fill="black" style="fill:black;fill-opacity:1;"/>
 </svg>
@@ -985,8 +999,47 @@ input::placeholder {
     (() => {
     "use strict";
 
-    const NS = "[Clock]";
+    const NS = "[SearchBox]";
     let afJsLoaded = false;
+
+    /**
+     * 検索単語の入力を促すプレースホルダー（言語に応じて切り替え）
+     */
+    const PLACEHOLDERS = {
+        ja: "検索単語を入力",
+        en: "Enter search terms",
+        ko: "검색어 입력",
+        "ko-kp": "검색어를 입력하십시오",
+        zh: "输入搜索词",
+        "zh-tw": "輸入搜尋詞",
+        ru: "Введите поисковый запрос"
+    };
+
+    const getPlaceholderText = () => {
+        let lang = "ja";
+        try {
+            const raw = String(localStorage.getItem("selectedLang") || "ja").trim().toLowerCase().replace(/_/g, "-");
+            const aliases = { kr: "ko", "ko-kr": "ko", cn: "zh", "zh-cn": "zh", "zh-hans": "zh", tw: "zh-tw", "zh-hant": "zh-tw", kp: "ko-kp" };
+            const normalized = aliases[raw] || raw;
+            if (PLACEHOLDERS[normalized]) lang = normalized;
+        } catch (error) {
+            console.error(`${NS} selectedLang read failed:`, error);
+        }
+        return PLACEHOLDERS[lang];
+    };
+
+    /**
+     * #searchBox にプレースホルダーを設定
+     */
+    const applySearchPlaceholder = () => {
+        const searchBox = document.getElementById("searchBox");
+        if (!searchBox) {
+            console.error(`${NS} Required element not found: #searchBox`);
+            return false;
+        }
+        searchBox.placeholder = getPlaceholderText();
+        return true;
+    };
 
     /**
      * #searchBox にフォーカス
@@ -1009,12 +1062,14 @@ input::placeholder {
         }
     };
 
-    // スクリプト開始時に即時フォーカスを試行
+    // スクリプト開始時に即時適用・フォーカスを試行
+    applySearchPlaceholder();
     focusSearchBox();
 
     // DOM未生成だった場合の再試行
     if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", () => {
+            applySearchPlaceholder();
             focusSearchBox();
         }, { once: true });
     }
@@ -1096,44 +1151,7 @@ input::placeholder {
         tryLoadAfJs();
     });
 
-        /**
-     * 時計（検索ボックスのplaceholderに表示）
-     * 表示が変わるときだけ更新し、次の分の境界に合わせて予約する
-     */
-    let lastClockText = "";
-
-    const formatClock = (now) => {
-        const month = String(now.getMonth() + 1).padStart(2, "0");
-        const day = String(now.getDate()).padStart(2, "0");
-        const hours = String(now.getHours()).padStart(2, "0");
-        const minutes = String(now.getMinutes()).padStart(2, "0");
-        const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-        return `${month}.${day} ${dayNames[now.getDay()]} ${hours}:${minutes}`;
-    };
-
-    const updateClock = () => {
-        const searchBox = document.getElementById("searchBox");
-        if (!searchBox) {
-            console.error(`${NS} Required element not found: #searchBox`);
-            return;
-        }
-
-        const text = formatClock(new Date());
-        if (text === lastClockText) return;
-
-        lastClockText = text;
-        searchBox.placeholder = text;
-    };
-
-    const scheduleClockUpdate = () => {
-        updateClock();
-        // 次の「分」の境界の少し後に再実行（毎秒の更新はしない）
-        const delay = 60000 - (Date.now() % 60000) + 20;
-        window.setTimeout(scheduleClockUpdate, delay);
-    };
-
-    scheduleClockUpdate();
-    console.log(`${NS} Clock script initialized`);
+    console.log(`${NS} Search placeholder script initialized`);
 })();
 </script>
 <script>
