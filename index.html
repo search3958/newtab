@@ -290,7 +290,8 @@ console.log(`${NS} Clock script initialized`);
     }
   }
 
-  if (!isLoggedIn()) return;
+  // search3958.github.io では、ログインしていない人にも、ログインのボタン（このカード）が必要。いつも読み込む
+  // （sk-hub.jp では、ログインしている人にだけ読み込む判定を使っていたが、ここでは使えない）
 
   // 二重に読み込まない
   if (document.querySelector('script[src="' + SRC + '"]')) return;
