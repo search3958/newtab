@@ -1226,20 +1226,10 @@ const removeLocal = (key) => { try { localStorage.removeItem(key); } catch (erro
 const isSyncEnabled = () => { try { return localStorage.getItem(SYNC_ENABLED_KEY) === "true"; } catch { return false; } };
 
 let of8LoadPromise = null;
+// SK Hub Systems アカウントでログイン・同期する（ログインのとき、SaeTab 7 との連携の確認が出る）
 const ensureOF8 = () => {
-if (window.OF8Account) return Promise.resolve(window.OF8Account);
 if (of8LoadPromise) return of8LoadPromise;
-of8LoadPromise = new Promise((resolve, reject) => {
-const script = document.createElement("script");
-script.src = OF8_SCRIPT_URL;
-script.async = true;
-script.addEventListener("load", () => {
-if (window.OF8Account) { console.log("[Sync] client-service loaded."); resolve(window.OF8Account); }
-else reject(new Error("window.OF8Account is undefined after load."));
-}, { once: true });
-script.addEventListener("error", () => reject(new Error("client-service.js failed to load.")), { once: true });
-document.head.appendChild(script);
-}).catch((error) => { of8LoadPromise = null; throw error; });
+of8LoadPromise = import("https://sk-hub.jp/assets/hub/sk-store.js").then((m) => m.of8Compat("saetab")).catch((error) => { of8LoadPromise = null; throw error; });
 return of8LoadPromise;
 };
 
@@ -1707,7 +1697,7 @@ infoSection.appendChild(infoLinks);
 console.log(`[Settings] Management dialog content loaded: loggedIn=${loggedIn}, extensions=${extensions.length}, sync=${syncOn}.`);
 };
 
-const setupSettingsControls = () => { const customizeBtn = getEl("#customizeBtn"); const managementBtn = getEl("#managementBtn"); if (!customizeBtn) console.error("[Settings] Required element not found: #customizeBtn"); else customizeBtn.addEventListener("click", showCustomizeDialog); if (!managementBtn) console.error("[Settings] Required element not found: #managementBtn"); else managementBtn.addEventListener("click", showManagementDialog); document.addEventListener("keydown", (event) => { if (event.key !== "Escape") return; const dialog = document.querySelector(".newtab-dialog"); if (dialog) { event.preventDefault(); closeNewtabDialog(dialog, "Escape"); } }); console.log("[Settings] Settings controls initialized."); };
+const setupSettingsControls = () => { const customizeBtn = getEl("#customizeBtn"); const managementBtn = getEl("#managementBtn"); if (!customizeBtn) console.error("[Settings] Required element not found: #customizeBtn"); else customizeBtn.addEventListener("click", showCustomizeDialog); if (!managementBtn) console.error("[Settings] Required element not found: #managementBtn"); else managementBtn.addEventListener("click", showManagementDialog); document.addEventListener("keydown", (event) => { if (event.key !== "Escape") return; const dialog = document.querySelector(".newtab-dialog"); if (dialog) { event.preventDefault(); closeNewtabDialog(dialog, "Escape"); } }); (()=>{const card=document.querySelector("#skAccount");if(!card)return;const paint=async()=>{try{const o=await ensureOF8();const a=(await o.accountInfo())?.account;if(a){const n=a.name||"SK Hub Systems";card.account={name:n,email:a.email||"",photo:a.photoURL||"",letter:n.charAt(0).toUpperCase(),services:["saetab"]};}else card.account=null;}catch(error){console.error("[Account] Card failed:",error);}};card.addEventListener("sk-account-login",async()=>{try{const o=await ensureOF8();await o.login();writeLocal(SYNC_ENABLED_KEY,"true");syncOnOpen().catch((error)=>console.error("[Sync] Post-login sync failed:",error));}catch(error){if(error&&error.code!=="sk/rp-cancelled")console.error("[Account] Login failed:",error);}await paint();});card.addEventListener("sk-account-migrate",async()=>{try{const m=await import("https://sk-hub.jp/assets/hub/sk-migrate-0f8.js");const r=await m.migrateFrom0F8("saetab",{filter:(key)=>key.startsWith("newtab/")});window.alert(r.copied?"0F8 のデータを "+r.copied+" 件、移しました。":"移すデータはありませんでした（すでにあるか、0F8 に保存がありません）。");}catch(error){if(error&&error.code!=="sk/rp-cancelled"){console.error("[Account] Migrate failed:",error);window.alert("移行できませんでした: "+(error.message||error));}}});card.addEventListener("sk-account-logout",async()=>{try{await (await ensureOF8()).logout();}catch(error){console.error("[Account] Logout failed:",error);}await paint();});(window.requestIdleCallback||((f)=>setTimeout(f,1500)))(()=>{paint();});})();console.log("[Settings] Settings controls initialized."); };
 const getRequiredElement = (selector) => { const el = document.querySelector(selector); if (!el) console.error(`[Shortcut] Required element not found: ${selector}`); return el; };
 const createShortcut = (link, iconMap, categoryTitle = "") => {
 if (!link || typeof link !== "object" || !link.name || !link.url) {
