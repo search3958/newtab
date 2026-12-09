@@ -20,8 +20,8 @@ const FAVICON_API_URL = "https://www.google.com/s2/favicons";
 const SELECTED_LANG_KEY = "selectedLang";
 const MIN_SHORTCUT_QUERY_LENGTH = 2;
 
-// アカウント同期
-const OF8_SCRIPT_URL = "https://search3958.github.io/frameworks/client-service.js";
+// アカウント同期（SK Hub Systems アカウント。0F8 の OF8Account の代わりに sk-hub.jp の sk-store.js を使う）
+const STORE_URL = "https://sk-hub.jp/assets/hub/sk-store.js";
 const SYNC_ENABLED_KEY = "newtab.syncEnabled";
 const SYNC_HISTORY_KEY = "newtab/searchHistory";
 const SYNC_SETTINGS_KEY = "newtab/settings";
@@ -1576,55 +1576,46 @@ const showSettingsDialog = async (initialTab = "customize") => {
   console.log(`[Settings] Settings dialog opened (tab=${initialTab}).`);
 };
 
-/* ===== アカウント同期（client-service.js は必要になったときだけ読み込む） ===== */
+/* ===== アカウント同期（SK Hub Systems アカウント。sk-store.js は必要になったときだけ読み込む） ===== */
 const readNumber = (key) => { try { const n = Number(localStorage.getItem(key)); return Number.isFinite(n) ? n : 0; } catch { return 0; } };
 const writeLocal = (key, value) => { try { localStorage.setItem(key, String(value)); return true; } catch (error) { console.error(`[Sync] localStorage write failed: ${key}`, error); return false; } };
 const removeLocal = (key) => { try { localStorage.removeItem(key); } catch (error) { console.error(`[Sync] localStorage remove failed: ${key}`, error); } };
 const isSyncEnabled = () => { try { return localStorage.getItem(SYNC_ENABLED_KEY) === "true"; } catch { return false; } };
 
-let of8LoadPromise = null;
-const ensureOF8 = () => {
-if (window.OF8Account) return Promise.resolve(window.OF8Account);
-if (of8LoadPromise) return of8LoadPromise;
-of8LoadPromise = new Promise((resolve, reject) => {
-const script = document.createElement("script");
-script.src = OF8_SCRIPT_URL;
-script.async = true;
-script.addEventListener("load", () => {
-if (window.OF8Account) { console.log("[Sync] client-service loaded."); resolve(window.OF8Account); }
-else reject(new Error("window.OF8Account is undefined after load."));
-}, { once: true });
-script.addEventListener("error", () => reject(new Error("client-service.js failed to load.")), { once: true });
-document.head.appendChild(script);
-}).catch((error) => { of8LoadPromise = null; throw error; });
-return of8LoadPromise;
+let storeLoadPromise = null;
+// SK Hub Systems アカウントの保存庫。ログインは、SK Hub のアカウントの画面（ポップアップ）で行い、
+// アプリとの連携に同意したときだけ入れる。0F8 の OF8Account と同じ形（login・isLoggedIn・accountInfo・getItem・setItem・removeItem）で使える
+const ensureStore = () => {
+if (storeLoadPromise) return storeLoadPromise;
+storeLoadPromise = import(STORE_URL).then((m) => m.of8Compat("saetab")).catch((error) => { storeLoadPromise = null; throw error; });
+return storeLoadPromise;
 };
 
 const isLoggedIn = async () => {
-try { const OF8 = await ensureOF8(); return Boolean(await OF8.isLoggedIn()); }
+try { const store = await ensureStore(); return Boolean(await store.isLoggedIn()); }
 catch (error) { console.error("[Sync] Login check failed:", error); return false; }
 };
 const canSync = async () => isSyncEnabled() && await isLoggedIn();
 const remoteGet = async (key) => {
-const OF8 = await ensureOF8();
-const raw = await OF8.getItem(key);
+const store = await ensureStore();
+const raw = await store.getItem(key);
 if (raw == null || raw === "") return null;
 try { return JSON.parse(raw); }
 catch (error) { console.error(`[Sync] Invalid remote JSON: ${key}`, error); return null; }
 };
-const remoteSet = async (key, value) => { const OF8 = await ensureOF8(); return OF8.setItem(key, JSON.stringify(value)); };
+const remoteSet = async (key, value) => { const store = await ensureStore(); return store.setItem(key, JSON.stringify(value)); };
 
 /* --- ログイン（専用ポップアップ） --- */
 const loginWithPopup = async () => {
 try {
-const OF8 = await ensureOF8();
-const result = await OF8.login();
+const store = await ensureStore();
+const result = await store.login();
 const saved = writeLocal(SYNC_ENABLED_KEY, "true");
 if (!saved) console.error("[Account] Login succeeded, but the default sync setting could not be saved.");
 console.log(`[Account] Logged in: ${result?.account?.name || ""}`);
 // Do not wait for network synchronization before refreshing the settings dialog.
 syncOnOpen().catch((error) => console.error("[Sync] Post-login sync failed:", error));
-} catch (error) { console.error("[Account] Login failed:", error); }
+} catch (error) { if (error && error.code !== "sk/rp-cancelled") { console.error("[Account] Login failed:", error); window.alert(error && error.code === "sk/rp-blocked" ? "ログインのウィンドウを開けませんでした。ポップアップを許可してください。" : "ログインできませんでした。"); } }
 await showSettingsDialog("management");
 };
 
@@ -1768,7 +1759,7 @@ if (!confirmed) { console.log("[Settings] SaeTab settings reset cancelled."); re
 
 if (allDevices) {
 if (!(await canSync())) { console.error("[Sync] All-device reset requires sync."); return; }
-try { const OF8 = await ensureOF8(); await OF8.removeItem(SYNC_SETTINGS_KEY); }
+try { const store = await ensureStore(); await store.removeItem(SYNC_SETTINGS_KEY); }
 catch (error) { console.error("[Sync] Remote settings removal failed:", error); return; }
 removeLocal(SETTINGS_SYNCED_AT_KEY);
 resetLocalAppearance(0);
