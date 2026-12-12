@@ -1,2 +1,3 @@
 User-agent: *
 Disallow:
+Sitemap: https://search3958.github.io/newtab/sitemap.xml
