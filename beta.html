@@ -89,9 +89,9 @@ input::placeholder {
   color: #0008;
 }
 .seatch-bg{
-    background:rgba(255, 255, 255, 0.8);
+    background:rgba(255, 255, 255, 0.7);
     display: flex;
-    padding: 6px;
+    padding: 4px;
     border-radius:99px;
     corner-shape: superellipse(1.4);
     backdrop-filter:brightness(1.4) blur(16px);
@@ -421,7 +421,7 @@ input::placeholder {
 
 @media (prefers-color-scheme: dark) {
     .main-shortcut-box {
-        background-color: rgba(17, 17, 17, 0.7);
+        background-color: rgba(17, 17, 17, 0.9);
     }
 }
 
@@ -442,7 +442,7 @@ input::placeholder {
     height: 100%;
     display: block;
     object-fit: contain;
-    scale:0.65;
+    scale:0.5;
 }
 
 .shortcut-tooltip {
@@ -993,14 +993,14 @@ input::placeholder {
 .search-btn {
     margin: 0;
     padding: 0;
-    width: 52px;
-    height: 52px;
-    min-width: 52px;
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
     box-sizing: border-box;
     border: none;
     border-radius: 99px;
     corner-shape: superellipse(1.4);
-    background: rgba(255, 255, 255, 0.8);
+    background: rgba(255, 255, 255, 0.7);
     -webkit-backdrop-filter: brightness(1.4) blur(16px);
     backdrop-filter: brightness(1.4) blur(16px);
     box-shadow: 0 6px 32px #0002;
@@ -1053,7 +1053,7 @@ input::placeholder {
     align-items: center;
     justify-content: center;
     pointer-events: none;
-    --widget-strip-white: rgba(255, 255, 255, 0.8);
+    --widget-strip-white: rgba(255, 255, 255, 0.7);
     --widget-strip-ink: #000;
 }
 
@@ -1071,7 +1071,7 @@ input::placeholder {
 }
 
 #conicWidgetDock .widget-strip__pill {
-    background: rgba(255, 255, 255, 0.8);
+    background: rgba(255, 255, 255, 0.7);
     -webkit-backdrop-filter: brightness(1.4) blur(16px);
     backdrop-filter: brightness(1.4) blur(16px);
     border-radius: 99px;
@@ -1138,14 +1138,14 @@ input::placeholder {
     box-sizing: border-box;
     overflow: hidden;
     text-align: center;
-    font-size: 10px;
+    font-size: 8px;
     font-weight: 500;
     line-height: 1.2;
     letter-spacing: -0.05em;
-    color: #fff;
-    -webkit-text-fill-color: #fff;
+    color: #fffb;
+    -webkit-text-fill-color: #fffb;
     opacity: 1;
-    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 8px rgba(0, 0, 0, 0.3));
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.2)) drop-shadow(0 0 8px rgba(0, 0, 0, 0.3));
     overflow-wrap: anywhere;
     word-break: break-word;
     pointer-events: none;
@@ -1154,7 +1154,7 @@ input::placeholder {
 
 .main-shortcut-item:hover .main-shortcut-label,
 .main-shortcut-item:focus-visible .main-shortcut-label {
-    scale: 1.05;
+    scale: 1.23;
 }
 
 /* The name is always visible under each icon now, so the duplicate hover
@@ -1209,8 +1209,10 @@ input::placeholder {
 
 <div class="search">
 <div class="app-search-buttons">
-    <button class="search-btn" style="--b:color(display-p3 0.61 1 0 / 1)" id="appSearchBtn" aria-label="アプリ内検索" title="アプリ内検索"><svg width="22" height="22" viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M4.85645 3.91797C5.11915 3.92832 5.36938 4.03184 5.5625 4.20898C5.7946 4.422 5.85989 4.7331 5.88867 5.01172C5.91898 5.30525 5.91797 5.69393 5.91797 6.16797V9.68457C5.91777 9.91471 5.73005 10.0995 5.5 10.0996C5.26988 10.0996 5.08223 9.91475 5.08203 9.68457V6.16797C5.08203 5.67483 5.08148 5.33745 5.05664 5.09668C5.0357 4.89421 5.00227 4.83211 4.99512 4.82031C4.94798 4.7771 4.88706 4.75159 4.82324 4.74902L4.7832 4.76465C4.74607 4.78278 4.6821 4.82151 4.58203 4.90234C4.39289 5.05517 4.1523 5.2937 3.80078 5.64258L2.61328 6.82031C2.45005 6.98229 2.1857 6.98225 2.02246 6.82031C1.85917 6.65797 1.85922 6.3948 2.02246 6.23242L3.20996 5.05371C3.5477 4.71852 3.82423 4.44304 4.05469 4.25684C4.27345 4.08014 4.54116 3.90567 4.85645 3.91797ZM6.15918 4.02148C6.32243 3.85957 6.58678 3.85949 6.75 4.02148L8.97754 6.23242C9.14072 6.39479 9.14074 6.65798 8.97754 6.82031C8.81432 6.98231 8.54997 6.98226 8.38672 6.82031L6.15918 4.61035C5.99551 4.44791 5.99551 4.18392 6.15918 4.02148ZM7.5 1.59961C8.82548 1.59961 9.90039 2.67452 9.90039 4C9.90039 4.22091 9.72091 4.40039 9.5 4.40039C9.27909 4.40039 9.09961 4.22091 9.09961 4C9.09961 3.11634 8.38366 2.40039 7.5 2.40039H3.5C2.61634 2.40039 1.90039 3.11634 1.90039 4C1.90039 4.22091 1.72091 4.40039 1.5 4.40039C1.27909 4.40039 1.09961 4.22091 1.09961 4C1.09961 2.67452 2.17452 1.59961 3.5 1.59961H7.5Z" fill="black" style="fill:black;fill-opacity:1;"/>
+    <button class="search-btn" style="--b:color(display-p3 0.61 1 0 / 1)" id="appSearchBtn" aria-label="アプリ内検索" title="アプリ内検索"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 10 10" fill="none" color="#676767" style="color:#676767;">
+<path d="M7.5 2V8" stroke-linecap="round" stroke="#676767"/>
+<path d="M5 2V8" stroke-linecap="round" stroke="#676767"/>
+<path d="M2.5 2V8" stroke-linecap="round" stroke="#676767"/>
 </svg><span data-i18n="appSearch">アプリ内検索</span></button>
     <button class="search-btn" style="--b:#fff" id="managementBtn" aria-label="設定" title="設定"><svg width="22" height="22" viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M3.01172 5.5C4.12277 5.50004 5.02344 6.39545 5.02344 7.5C5.02344 8.60455 4.12277 9.49996 3.01172 9.5C1.90079 9.49982 1 8.60446 1 7.5C1 6.39554 1.90079 5.50018 3.01172 5.5ZM3.01172 6.40039C2.39286 6.40057 1.89941 6.89757 1.89941 7.5C1.89941 8.10243 2.39286 8.59943 3.01172 8.59961C3.6307 8.59957 4.12305 8.10251 4.12305 7.5C4.12305 6.89749 3.6307 6.40043 3.01172 6.40039ZM9 7.0498C9.2485 7.04984 9.4502 7.25149 9.4502 7.5C9.4502 7.74851 9.2485 7.95016 9 7.9502H6.0293C5.78094 7.94999 5.58008 7.7484 5.58008 7.5C5.58008 7.2516 5.78094 7.05001 6.0293 7.0498H9ZM7.98828 1.5C9.09921 1.50018 10 2.39554 10 3.5C10 4.60446 9.09921 5.49982 7.98828 5.5C6.87723 5.49996 5.97656 4.60455 5.97656 3.5C5.97656 2.39545 6.87723 1.50004 7.98828 1.5ZM7.98828 2.40039C7.3693 2.40043 6.87695 2.89749 6.87695 3.5C6.87695 4.10251 7.3693 4.59957 7.98828 4.59961C8.60714 4.59943 9.10059 4.10243 9.10059 3.5C9.10059 2.89757 8.60714 2.40057 7.98828 2.40039ZM4.9707 3.0498C5.21906 3.05001 5.41992 3.2516 5.41992 3.5C5.41992 3.7484 5.21906 3.94999 4.9707 3.9502H2C1.7515 3.95016 1.5498 3.74851 1.5498 3.5C1.5498 3.25149 1.7515 3.04984 2 3.0498H4.9707Z" fill="black" style="fill:black;fill-opacity:1;"/>
