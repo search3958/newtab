@@ -1053,6 +1053,36 @@ input::placeholder {
     align-items: center;
     justify-content: center;
     pointer-events: none;
+    --widget-strip-white: rgba(255, 255, 255, 0.8);
+    --widget-strip-ink: #000;
+}
+
+/* The widget is mounted inline (same-origin fetch + DOM injection) so its
+   backdrop-filter samples the page wallpaper; an iframe cannot do that. */
+#conicWidgetDock .widget-strip {
+    /* No entrance animation and no filter/will-change here: an animated
+       transform with fill-mode both, a filter (even blur(0)) or
+       will-change: filter on the strip makes Chromium treat it as a
+       backdrop root, and the pills' backdrop-filter would stop sampling
+       the page wallpaper (the same reason an iframe cannot blur it). */
+    animation: none;
+    will-change: auto;
+    filter: none;
+}
+
+#conicWidgetDock .widget-strip__pill {
+    background: rgba(255, 255, 255, 0.8);
+    -webkit-backdrop-filter: brightness(1.4) blur(16px);
+    backdrop-filter: brightness(1.4) blur(16px);
+    border-radius: 99px;
+    corner-shape: superellipse(1.4);
+    box-shadow: 0 6px 32px #0002;
+}
+
+@media (max-width: 380px) {
+    #conicWidgetDock .widget-strip {
+        zoom: .86;
+    }
 }
 
 .conic-widget-frame {
@@ -1208,9 +1238,7 @@ input::placeholder {
 <div class="history-list" id="historyList"></div>
 <div class="app-search-dropdown" id="appSearchDropdown"></div>
 
-<div class="conic-widget-dock" id="conicWidgetDock" role="group" aria-label="時計と日付">
-    <iframe class="conic-widget-frame" id="conicWidgetFrame" title="時計と日付" tabindex="-1" scrolling="no"></iframe>
-</div>
+<div class="conic-widget-dock" id="conicWidgetDock" role="group" aria-label="時計と日付"></div>
 
 <div class="shortcut">
     <div class="main-shortcuts" id="mainShortcuts"></div>
@@ -1437,26 +1465,78 @@ input::placeholder {
 <script>
 (() => {
   "use strict";
-  /* ---------- conic-widget (same-origin page) embedded above the search dock ---------- */
+  /* ---------- conic-widget (same-origin page) mounted inline above the search dock ---------- */
   const WIDGET_URL = "https://search3958.github.io/frameworks/conic-widget/index.html";
-  const frame = document.getElementById("conicWidgetFrame");
-  if (frame) {
-    const override = '<style id="newtab-widget-override">'
-      + 'html{height:100%;}'
-      + 'html,body{background:transparent!important;min-width:0!important;}'
-      + 'body{display:flex;align-items:center;justify-content:center;height:100%;min-height:100%;overflow:hidden!important;}'
-      + '.widget-strip{justify-content:center;}'
-      + '@media (max-width:380px){.widget-strip{zoom:.86;}}'
-      + '</style>';
+  const dock = document.getElementById("conicWidgetDock");
+  if (dock) {
+    /* Drop the widget document's own html/body/:root rules so only its
+       component styles enter this page. */
+    const scopeWidgetCss = (css) => {
+      try {
+        const sheet = new CSSStyleSheet();
+        sheet.replaceSync(css);
+        const kept = [];
+        for (const rule of Array.from(sheet.cssRules)) {
+          if (rule.selectorText && /(^|,)\s*(html|body)\s*(,|$)/.test(rule.selectorText)) continue;
+          if (rule.selectorText && /^\s*:root\s*$/.test(rule.selectorText)) continue;
+          kept.push(rule.cssText);
+        }
+        return kept.join("\n");
+      } catch (error) {
+        return css
+          .replace(/:root\s*\{[^}]*\}/g, "")
+          .replace(/html\s*,\s*body\s*\{[^}]*\}/g, "")
+          .replace(/(^|\})\s*body\s*\{[^}]*\}/g, "$1");
+      }
+    };
+
+    const mountFallbackFrame = () => {
+      if (dock.querySelector(".conic-widget-frame")) return;
+      const frame = document.createElement("iframe");
+      frame.className = "conic-widget-frame";
+      frame.id = "conicWidgetFrame";
+      frame.title = "時計と日付";
+      frame.tabIndex = -1;
+      frame.setAttribute("scrolling", "no");
+      frame.src = WIDGET_URL;
+      dock.appendChild(frame);
+    };
+
+    const mountWidget = (html) => {
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      /* Bring the widget's font stylesheet over so the clock keeps the same
+         TikTok Sans type as the standalone page. */
+      doc.head.querySelectorAll('link[rel="stylesheet"], link[rel="preconnect"]').forEach((source) => {
+        const link = document.createElement("link");
+        link.rel = source.getAttribute("rel");
+        link.href = source.getAttribute("href");
+        if (source.getAttribute("crossorigin") !== null) link.crossOrigin = "anonymous";
+        document.head.appendChild(link);
+      });
+      const sourceStyle = doc.querySelector("style");
+      if (sourceStyle) {
+        const style = document.createElement("style");
+        style.id = "conicWidgetStyles";
+        style.textContent = scopeWidgetCss(sourceStyle.textContent);
+        document.head.appendChild(style);
+      }
+      const strip = doc.body.querySelector(".widget-strip");
+      if (!strip) throw new Error("widget-strip not found");
+      const scripts = Array.from(doc.body.querySelectorAll("script"));
+      dock.appendChild(document.adoptNode(strip));
+      scripts.forEach((source) => {
+        const script = document.createElement("script");
+        script.textContent = source.textContent;
+        document.body.appendChild(script);
+      });
+    };
+
     fetch(WIDGET_URL, { cache: "no-store" })
       .then((res) => { if (!res.ok) throw new Error("HTTP " + res.status); return res.text(); })
-      .then((html) => {
-        if (html.includes("</head>")) frame.srcdoc = html.replace("</head>", override + "</head>");
-        else frame.srcdoc = html + override;
-      })
+      .then(mountWidget)
       .catch((error) => {
-        console.warn("[ConicWidget] srcdoc load failed; falling back to direct iframe.", error);
-        frame.src = WIDGET_URL;
+        console.warn("[ConicWidget] inline mount failed; falling back to iframe.", error);
+        mountFallbackFrame();
       });
   }
 
