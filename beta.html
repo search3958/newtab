@@ -932,9 +932,8 @@ input::placeholder {
 }
 .shortcut-hide-popup-action:hover { background: rgba(127, 127, 127, 0.15); }
 
-.newtab-shortcut-toggle-list {
-  max-height: 320px;
-  overflow-y: auto;
+.newtab-shortcut-toggle-list[hidden] {
+  display: none;
 }
 .newtab-shortcut-toggle {
   display: flex;
@@ -1326,17 +1325,19 @@ input::placeholder {
 .newtab-settings-row[hidden] { display: none; }
 .newtab-engine-choices { flex-wrap: wrap; }
 .newtab-engine-choices .newtab-settings-choice { min-width: 0; padding-left: 8px; padding-right: 8px; overflow: hidden; text-overflow: ellipsis; }
-.newtab-settings-custom-engine > input { flex: 1 1 100%; font-size: 13px; }
+.newtab-settings-custom-engine > input,
+.newtab-settings-shortcut-add > input { flex: 1 1 100%; font-size: 13px; }
+.newtab-settings-shortcut-add > input { flex: 1 1 120px; }
 .newtab-settings-custom-engine .newtab-settings-hint { flex: 1 1 100%; margin-top: -2px; }
 @media (prefers-color-scheme: dark) {
-    .newtab-settings-custom-engine > input { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.14); color: #fff; }
-    .newtab-settings-custom-engine > input::placeholder { color: rgba(255, 255, 255, 0.45); }
+    .newtab-settings-row > input { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.14); color: #fff; }
+    .newtab-settings-row > input::placeholder { color: rgba(255, 255, 255, 0.45); }
 }
 
 /* ---------- Settings: shortcut visibility list ---------- */
-.newtab-shortcut-search { flex: 1 1 100%; width: 100%; height: 38px; padding: 0 14px; }
+.newtab-shortcut-search { flex: 0 0 auto; width: 100%; height: 38px; min-height: 38px; font-size: 13px; padding: 0 14px; }
 .newtab-shortcut-count { margin: 0; padding: 0 4px; font-size: 11px; line-height: 1.3; color: #888; }
-.newtab-shortcut-toggle-list { display: flex; flex-direction: column; gap: 10px; max-height: 320px; padding: 2px; margin: -2px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.newtab-shortcut-toggle-list { display: flex; flex-direction: column; gap: 10px; max-height: none; padding: 2px; margin: -2px; overflow: visible; }
 .newtab-shortcut-group { display: flex; flex-direction: column; gap: 5px; }
 .newtab-shortcut-group-rows { display: flex; flex-direction: column; gap: 4px; }
 .newtab-shortcut-toggle-category { margin: 2px 4px 0; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #7a8480; }

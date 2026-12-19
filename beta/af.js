@@ -1493,7 +1493,7 @@ const buildCustomizePanel = (dialog) => {
 
   const shortcutSection = createSettingsSection(panel, t("shortcut"));
   const addRow = document.createElement("div");
-  addRow.className = "newtab-settings-row";
+  addRow.className = "newtab-settings-row newtab-settings-shortcut-add";
   const urlInput = document.createElement("input");
   urlInput.type = "url";
   urlInput.placeholder = t("urlPlaceholder");
@@ -1579,6 +1579,7 @@ const buildCustomizePanel = (dialog) => {
   const renderVisibilityList = () => {
     const query = searchInput.value.trim().toLowerCase();
     toggleList.replaceChildren();
+    toggleList.hidden = query === "";
     let shownCount = 0;
     let visibleTotal = 0;
     let allTotal = 0;
@@ -1588,8 +1589,8 @@ const buildCustomizePanel = (dialog) => {
       const linksInCategory = Array.isArray(category.links) ? category.links.filter(Boolean) : [];
       allTotal += linksInCategory.length;
       visibleTotal += linksInCategory.filter((link) => !isShortcutHidden(link)).length;
+      if (query === "") continue;
       const matches = linksInCategory.filter((link) => {
-        if (query === "") return true;
         if (isShortcutHidden(link)) return true;
         return String(link.name).toLowerCase().includes(query);
       });
@@ -1673,7 +1674,7 @@ const buildCustomizePanel = (dialog) => {
       toggleList.appendChild(group);
     }
 
-    if (shownCount === 0) {
+    if (query !== "" && shownCount === 0) {
       const empty = document.createElement("p");
       empty.className = "newtab-settings-hint newtab-shortcut-empty";
       empty.textContent = t("shortcutNoMatch");
@@ -3308,6 +3309,10 @@ const setupRolePlaceholder = () => {
     const section = document.querySelector(`.newtab-dialog [data-settings-section="${sectionName}"]`);
     if (!section) { if (attempt < 30) window.requestAnimationFrame(() => scrollToSettingsSection(sectionName, attempt + 1)); return; }
     try { section.scrollIntoView({ block: "start" }); } catch (error) { section.scrollIntoView(); }
+    if (sectionName === "shortcuts") {
+      const search = section.querySelector(".newtab-shortcut-search");
+      if (search) { try { search.focus({ preventScroll: true }); } catch (error) { search.focus(); } }
+    }
   };
   const openSettingsSection = (sectionName) => {
     Promise.resolve(showSettingsDialog("customize")).catch((error) => console.error("[Settings] Open failed:", error));
