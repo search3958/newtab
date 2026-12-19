@@ -19,6 +19,15 @@ const LEGACY_ICON_SIZE_KEY = "newtab.iconSize";
 const FAVICON_API_URL = "https://www.google.com/s2/favicons";
 const SELECTED_LANG_KEY = "selectedLang";
 const MIN_SHORTCUT_QUERY_LENGTH = 2;
+const SEARCH_ENGINE_KEY = "newtab.searchEngine";
+const SEARCH_ENGINE_CUSTOM_KEY = "newtab.searchEngineCustomUrl";
+const SEARCH_ENGINE_OPTIONS = ["google", "bing", "yahoo", "other"];
+const SHORTCUT_ORDER_KEY = "newtab.shortcutOrder";
+const DRAG_LONG_PRESS_MS = 420;
+const DRAG_START_MOVE_PX = 8;
+const PLACEHOLDER_INTRO_MS = 3000;
+const PLACEHOLDER_HINT_INTERVAL_MS = 4500;
+const PLACEHOLDER_HINT_KEYS = ["hintReorder", "hintAppVisibility", "hintWallpaper", "hintYoutube", "hintChatgpt", "hintAddApp"];
 
 // アカウント同期（SK Hub Systems アカウント。0F8 の OF8Account の代わりに sk-hub.jp の sk-store.js を使う）
 const STORE_URL = "https://sk-hub.jp/assets/hub/sk-store.js";
@@ -66,8 +75,21 @@ searchShortcuts: "ショートカットを検索",
 shortcutNoMatch: "一致するショートカットはありません",
 hideShortcut: "非表示にする",
 visibleShortcuts: "ショートカットの表示設定",
-visibleShortcutsHint: "チェックを外したショートカットは非表示になります。",
+visibleShortcutsHint: "オフにしたショートカットは非表示になります。",
 restoreShortcuts: "すべて表示に戻す",
+resetOrder: "並び順をリセット",
+resetOrderDone: "並び順を初期状態に戻しました",
+visibleShortcutsCount: "表示中 {shown} / {total}",
+searchEngine: "検索エンジン",
+engineOther: "その他",
+customSearchUrl: "カスタム検索URL",
+customSearchUrlHint: "%s の位置に検索語を埋め込みます。%s がない場合は末尾に連結します。",
+hintReorder: "長押しで並び順を変更",
+hintAppVisibility: "設定からアプリの表示を設定",
+hintWallpaper: "設定から壁紙を変更",
+hintYoutube: "@でYoutubeを検索",
+hintChatgpt: "@でChatGPTにアクセス",
+hintAddApp: "設定で表示アプリを追加",
 appearance: "外観",
 changeWallpaper: "壁紙を変更",
 managementTitle: "同期と管理",
@@ -154,8 +176,21 @@ searchShortcuts: "Search shortcuts",
 shortcutNoMatch: "No matching shortcuts",
 hideShortcut: "Hide shortcut",
 visibleShortcuts: "Shortcut visibility",
-visibleShortcutsHint: "Unchecked shortcuts are hidden.",
+visibleShortcutsHint: "Shortcuts switched off are hidden.",
 restoreShortcuts: "Show all again",
+resetOrder: "Reset order",
+resetOrderDone: "Order restored to default",
+visibleShortcutsCount: "Showing {shown} of {total}",
+searchEngine: "Search engine",
+engineOther: "Other",
+customSearchUrl: "Custom search URL",
+customSearchUrlHint: "The search query replaces %s. Without %s, it is appended to the end.",
+hintReorder: "Long-press to reorder",
+hintAppVisibility: "Choose visible apps in Settings",
+hintWallpaper: "Change the wallpaper in Settings",
+hintYoutube: "Search YouTube with @",
+hintChatgpt: "Open ChatGPT with @",
+hintAddApp: "Add apps in Settings",
 appearance: "Appearance",
 changeWallpaper: "Change wallpaper",
 managementTitle: "Manage",
@@ -242,8 +277,21 @@ searchShortcuts: "바로가기 검색",
 shortcutNoMatch: "일치하는 바로가기가 없습니다",
 hideShortcut: "숨기기",
 visibleShortcuts: "바로가기 표시 설정",
-visibleShortcutsHint: "체크를 해제한 바로가기는 숨겨집니다.",
+visibleShortcutsHint: "끈 바로가기는 숨겨집니다.",
 restoreShortcuts: "모두 다시 표시",
+resetOrder: "순서 초기화",
+resetOrderDone: "순서를 기본 상태로 되돌렸습니다",
+visibleShortcutsCount: "표시 중 {shown} / {total}",
+searchEngine: "검색 엔진",
+engineOther: "기타",
+customSearchUrl: "사용자 지정 검색 URL",
+customSearchUrlHint: "검색어가 %s 위치에 들어갑니다. %s가 없으면 끝에 붙입니다.",
+hintReorder: "길게 눌러 순서 변경",
+hintAppVisibility: "설정에서 앱 표시 설정",
+hintWallpaper: "설정에서 배경 화면 변경",
+hintYoutube: "@로 YouTube 검색",
+hintChatgpt: "@로 ChatGPT 접속",
+hintAddApp: "설정에서 표시할 앱 추가",
 appearance: "외관",
 changeWallpaper: "배경화면 변경",
 managementTitle: "관리",
@@ -317,8 +365,21 @@ searchShortcuts: "지름길 찾기",
 shortcutNoMatch: "일치하는 지름길이 없습니다",
 hideShortcut: "숨기기",
 visibleShortcuts: "지름길 표시 설정",
-visibleShortcutsHint: "체크를 해제한 지름길은 숨겨집니다.",
+visibleShortcutsHint: "끈 지름길은 숨겨집니다.",
 restoreShortcuts: "모두 다시 표시",
+resetOrder: "차례 초기화",
+resetOrderDone: "차례를 기본 상태로 되돌였습니다",
+visibleShortcutsCount: "표시중 {shown} / {total}",
+searchEngine: "검색 엔진",
+engineOther: "기타",
+customSearchUrl: "사용자정의 검색 URL",
+customSearchUrlHint: "검색어가 %s자리에 들어갑니다. %s가 없으면 끝에 붙입니다.",
+hintReorder: "길게 눌러 차례 변경",
+hintAppVisibility: "설정에서 앱 표시 설정",
+hintWallpaper: "설정에서 배경그림 변경",
+hintYoutube: "@로 YouTube 검색",
+hintChatgpt: "@로 ChatGPT 접속",
+hintAddApp: "설정에서 표시할 앱 추가",
 appearance: "외관",
 changeWallpaper: "배경화면 변경",
 managementTitle: "관리",
@@ -392,8 +453,21 @@ searchShortcuts: "搜索快捷方式",
 shortcutNoMatch: "没有匹配的快捷方式",
 hideShortcut: "隐藏",
 visibleShortcuts: "快捷方式显示设置",
-visibleShortcutsHint: "取消勾选的快捷方式将被隐藏。",
+visibleShortcutsHint: "关闭的快捷方式将被隐藏。",
 restoreShortcuts: "全部恢复显示",
+resetOrder: "重置排序",
+resetOrderDone: "排序已恢复默认",
+visibleShortcutsCount: "显示中 {shown} / {total}",
+searchEngine: "搜索引擎",
+engineOther: "其他",
+customSearchUrl: "自定义搜索 URL",
+customSearchUrlHint: "搜索词会替换 %s。如果没有 %s，则追加到末尾。",
+hintReorder: "长按调整顺序",
+hintAppVisibility: "在设置中设置应用显示",
+hintWallpaper: "在设置中更换壁纸",
+hintYoutube: "用 @ 搜索 YouTube",
+hintChatgpt: "用 @ 访问 ChatGPT",
+hintAddApp: "在设置中添加应用",
 appearance: "外观",
 changeWallpaper: "更换壁纸",
 managementTitle: "管理",
@@ -467,8 +541,21 @@ searchShortcuts: "搜尋捷徑",
 shortcutNoMatch: "沒有符合的捷徑",
 hideShortcut: "隱藏",
 visibleShortcuts: "捷徑顯示設定",
-visibleShortcutsHint: "取消勾選的捷徑將會隱藏。",
+visibleShortcutsHint: "關閉的捷徑將會隱藏。",
 restoreShortcuts: "全部恢復顯示",
+resetOrder: "重設排序",
+resetOrderDone: "排序已恢復預設",
+visibleShortcutsCount: "顯示中 {shown} / {total}",
+searchEngine: "搜尋引擎",
+engineOther: "其他",
+customSearchUrl: "自訂搜尋 URL",
+customSearchUrlHint: "搜尋詞會替換 %s。如果沒有 %s，則附加在末尾。",
+hintReorder: "長按調整順序",
+hintAppVisibility: "在設定中設定應用程式顯示",
+hintWallpaper: "在設定中更換桌布",
+hintYoutube: "用 @ 搜尋 YouTube",
+hintChatgpt: "用 @ 存取 ChatGPT",
+hintAddApp: "在設定中新增應用程式",
 appearance: "外觀",
 changeWallpaper: "更換桌布",
 managementTitle: "管理",
@@ -542,8 +629,21 @@ searchShortcuts: "Поиск ярлыков",
 shortcutNoMatch: "Подходящие ярлыки не найдены",
 hideShortcut: "Скрыть",
 visibleShortcuts: "Отображение ярлыков",
-visibleShortcutsHint: "Ярлыки без галочки скрыты.",
+visibleShortcutsHint: "Выключенные ярлыки скрыты.",
 restoreShortcuts: "Показать все",
+resetOrder: "Сбросить порядок",
+resetOrderDone: "Порядок восстановлен по умолчанию",
+visibleShortcutsCount: "Показано {shown} из {total}",
+searchEngine: "Поисковая система",
+engineOther: "Другое",
+customSearchUrl: "Свой URL поиска",
+customSearchUrlHint: "Поисковый запрос подставляется вместо %s. Если %s нет, он добавляется в конец.",
+hintReorder: "Удерживайте, чтобы изменить порядок",
+hintAppVisibility: "Настройте видимые приложения в настройках",
+hintWallpaper: "Смените обои в настройках",
+hintYoutube: "Поиск на YouTube через @",
+hintChatgpt: "Открыть ChatGPT через @",
+hintAddApp: "Добавьте приложения в настройках",
 appearance: "Внешний вид",
 changeWallpaper: "Изменить обои",
 managementTitle: "Управление",
@@ -740,6 +840,51 @@ let hiddenShortcutKeys = new Set();
 // ショートカットを一意に識別するキー（組み込みはURL、自作はID）
 const getShortcutKey = (link) => link.customId ? `custom:${link.customId}` : String(link.url || "");
 const isShortcutHidden = (link) => hiddenShortcutKeys.has(getShortcutKey(link));
+/* ===== ショートカットのカスタム並び順（長押しドラッグで保存、localStorage） ===== */
+const loadShortcutOrder = () => {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SHORTCUT_ORDER_KEY) || "[]");
+    return Array.isArray(raw) ? raw.filter((value) => typeof value === "string" && value) : [];
+  } catch (error) {
+    console.error("[ShortcutOrder] Load failed:", error);
+    return [];
+  }
+};
+const saveShortcutOrder = (keys) => {
+  try {
+    const unique = [...new Set((Array.isArray(keys) ? keys : []).filter((value) => typeof value === "string" && value))];
+    if (unique.length === 0) localStorage.removeItem(SHORTCUT_ORDER_KEY);
+    else localStorage.setItem(SHORTCUT_ORDER_KEY, JSON.stringify(unique));
+    return true;
+  } catch (error) {
+    console.error("[ShortcutOrder] Save failed:", error);
+    return false;
+  }
+};
+const clearShortcutOrder = () => {
+  try {
+    const had = loadShortcutOrder().length > 0;
+    localStorage.removeItem(SHORTCUT_ORDER_KEY);
+    return had;
+  } catch (error) {
+    console.error("[ShortcutOrder] Clear failed:", error);
+    return false;
+  }
+};
+const applyShortcutOrder = (items) => {
+  const order = loadShortcutOrder();
+  if (order.length === 0) return [...items];
+  const index = new Map(order.map((key, i) => [key, i]));
+  const known = [];
+  const unknown = [];
+  for (const item of items) {
+    const key = item.dataset.shortcutKey || "";
+    if (index.has(key)) known.push(item);
+    else unknown.push(item);
+  }
+  known.sort((a, b) => index.get(a.dataset.shortcutKey) - index.get(b.dataset.shortcutKey));
+  return [...known, ...unknown];
+};
 
 const loadHiddenShortcuts = async () => {
   const stored = await settingsGet(HIDDEN_SHORTCUTS_KEY);
@@ -1121,7 +1266,40 @@ const formatDateTime = (date) => { const m = String(date.getMonth() + 1).padStar
 let appSearchIconMap = null;
 let lastDropdownQuery = null;
 const iconCache = new Map();
-let searchEngine = "google";
+const DEFAULT_SEARCH_ENGINE = "google";
+let searchEngine = DEFAULT_SEARCH_ENGINE;
+let customSearchEngineUrl = "";
+const normalizeSearchEngine = (value) => {
+  const v = String(value || "").trim().toLowerCase();
+  return SEARCH_ENGINE_OPTIONS.includes(v) ? v : DEFAULT_SEARCH_ENGINE;
+};
+const loadSearchEngineSettings = () => {
+  try {
+    searchEngine = normalizeSearchEngine(localStorage.getItem(SEARCH_ENGINE_KEY));
+    customSearchEngineUrl = String(localStorage.getItem(SEARCH_ENGINE_CUSTOM_KEY) || "");
+  } catch (error) {
+    console.error("[SearchEngine] Load failed:", error);
+    searchEngine = DEFAULT_SEARCH_ENGINE;
+    customSearchEngineUrl = "";
+  }
+  console.log(`[SearchEngine] Loaded: ${searchEngine}${searchEngine === "other" ? ` (${customSearchEngineUrl})` : ""}`);
+};
+const saveSearchEngineSettings = () => {
+  try {
+    localStorage.setItem(SEARCH_ENGINE_KEY, searchEngine);
+    localStorage.setItem(SEARCH_ENGINE_CUSTOM_KEY, customSearchEngineUrl);
+  } catch (error) {
+    console.error("[SearchEngine] Save failed:", error);
+  }
+};
+const buildCustomSearchUrl = (template, query) => {
+  let raw = String(template || "").trim();
+  if (!raw) return null;
+  if (!/^[a-z][a-z\d+\-.]*:\/\//i.test(raw)) raw = `https://${raw}`;
+  if (!/^https?:\/\//i.test(raw)) return null;
+  const encoded = encodeURIComponent(query);
+  return raw.includes("%s") ? raw.split("%s").join(encoded) : raw + encoded;
+};
 const MAIN_SUGGESTION_ID = "mainSuggestionDropdown";
 const GOOGLE_SUGGESTION_DELAY = 120;
 let mainSuggestionTimer = null;
@@ -1250,7 +1428,7 @@ const performAppSearch = () => {
 };
 const handleAppSearchClick = () => { const sb = getEl("#searchBox"); if (!sb) return; const val = sb.value; if (val === "") { sb.value = "@"; sb.focus(); showAppSearchDropdown(""); } else if (val === "@") { sb.value = ""; hideAppSearchDropdown(); hideIntelBox(); } else if (val.startsWith("@")) { const si = val.indexOf(" "); if (si > 0) sb.value = val.substring(0, si); else sb.value = ""; hideAppSearchDropdown(); hideIntelBox(); } else { sb.value = val + "@"; sb.focus(); showAppSearchDropdown(""); } };
 const filterAppDropdown = () => { const sb = getEl("#searchBox"); if (!sb) return; const val = sb.value; const ai = val.lastIndexOf("@"); if (ai >= 0) { const after = val.substring(ai + 1); if (!after.includes(" ")) showAppSearchDropdown(after); else hideAppSearchDropdown(); } else hideAppSearchDropdown(); };
-const performSearch = (query) => { const q = query.trim(); if (!q) return; updateHistory(q); let url = ""; switch (searchEngine) { case "google": url = `https://www.google.com/search?q=${encodeURIComponent(q)}`; break; case "bing": url = `https://www.bing.com/search?q=${encodeURIComponent(q)}`; break; case "yahoo": url = `https://search.yahoo.co.jp/search?p=${encodeURIComponent(q)}`; break; case "duckduckgo": url = `https://duckduckgo.com/?q=${encodeURIComponent(q)}`; break; case "nenara": url = `https://www.naenara.com.kp/main/search_first?sVal=${encodeURIComponent(q)}`; break; case "neighb": url = `https://search.naver.com/search.naver?query=${encodeURIComponent(q)}`; break; default: url = `https://www.google.com/search?q=${encodeURIComponent(q)}`; break; } window.location.href = url; };
+const performSearch = (query) => { const q = query.trim(); if (!q) return; updateHistory(q); let url = ""; switch (searchEngine) { case "google": url = `https://www.google.com/search?q=${encodeURIComponent(q)}`; break; case "bing": url = `https://www.bing.com/search?q=${encodeURIComponent(q)}`; break; case "yahoo": url = `https://search.yahoo.co.jp/search?p=${encodeURIComponent(q)}`; break; case "duckduckgo": url = `https://duckduckgo.com/?q=${encodeURIComponent(q)}`; break; case "nenara": url = `https://www.naenara.com.kp/main/search_first?sVal=${encodeURIComponent(q)}`; break; case "neighb": url = `https://search.naver.com/search.naver?query=${encodeURIComponent(q)}`; break; case "other": url = buildCustomSearchUrl(customSearchEngineUrl, q) || `https://www.google.com/search?q=${encodeURIComponent(q)}`; break; default: url = `https://www.google.com/search?q=${encodeURIComponent(q)}`; break; } console.log(`[Search] Navigate (${searchEngine}): ${url}`); window.location.href = url; };
 const showHistoryDialog = () => { const history = getHistory(); createNewtabDialog(t("searchHistory"), (content, dialog) => { if (!content || !dialog) { console.error("[History] Dialog content or dialog element missing."); return; } if (history.length === 0) { const empty = document.createElement("p"); empty.className = "dialog-empty"; empty.textContent = t("historyEmpty"); content.appendChild(empty); console.log("[History] Dialog opened with no history."); return; } const list = document.createElement("ul"); history.slice(-40).reverse().forEach((item) => { const query = typeof item === "string" ? item : item?.query; if (!query) { console.error("[History] Skipped invalid history item."); return; } const time = typeof item === "string" ? null : item?.time; const dateStr = time ? formatDateTime(new Date(time)) : ""; const li = document.createElement("li"); const queryText = document.createElement("span"); queryText.textContent = query; const timeText = document.createElement("span"); timeText.textContent = dateStr; timeText.style.color = "#999"; timeText.style.fontSize = "12px"; timeText.style.whiteSpace = "nowrap"; li.append(queryText, timeText); li.addEventListener("click", () => { closeNewtabDialog(dialog, "history item"); if (query.startsWith("http://") || query.startsWith("https://")) { console.log(`[History] Opening URL from history: ${query}`); window.location.href = query; } else { console.log(`[History] Searching history item: ${query}`); performSearch(query); } }); list.appendChild(li); }); content.appendChild(list); console.log(`[History] Dialog rendered: ${list.children.length} item(s).`); }); console.log("[History] Dialog requested."); };
 const closeNewtabDialog = (dialog, reason = "close") => { if (!dialog) { console.error("[Dialog] Close failed: element missing."); return; } if (!document.body.contains(dialog)) { console.error("[Dialog] Close ignored: dialog is not attached."); return; } if (dialog.dataset.closing === "true") { console.log(`[Dialog] Close already running: ${reason}`); return; } if (reason === "replaced") { dialog.remove(); console.log("[Dialog] Replaced dialog removed immediately."); return; } dialog.dataset.closing = "true"; dialog.setAttribute("aria-hidden", "true"); dialog.classList.remove("is-open"); dialog.classList.add("is-closing"); const removeDialog = () => { if (dialog.parentNode) dialog.remove(); console.log(`[Dialog] Dialog closed: ${reason}`); }; window.setTimeout(removeDialog, 170); };
 const createNewtabDialog = (titleText, contentBuilder) => { if (!document.body) { console.error("[Settings] document.body not found."); return null; } const existing = document.querySelector(".newtab-dialog"); if (existing) closeNewtabDialog(existing, "replaced"); const dialog = document.createElement("div"); dialog.className = "newtab-dialog"; dialog.setAttribute("role", "dialog"); dialog.setAttribute("aria-modal", "true"); const content = document.createElement("div"); content.className = "newtab-dialog-content"; const header = document.createElement("div"); header.className = "newtab-dialog-header"; const title = document.createElement("h3"); title.className = "newtab-dialog-title"; title.textContent = titleText; const closeBtn = document.createElement("button"); closeBtn.type = "button"; closeBtn.className = "newtab-dialog-close"; closeBtn.setAttribute("aria-label", t("close")); closeBtn.textContent = "×"; closeBtn.addEventListener("click", () => closeNewtabDialog(dialog, "button")); header.append(title, closeBtn); content.appendChild(header); if (typeof contentBuilder !== "function") console.error("[Settings] Dialog content builder missing."); else contentBuilder(content, dialog); dialog.appendChild(content); dialog.addEventListener("click", (event) => { if (event.target === dialog) closeNewtabDialog(dialog, "backdrop"); }); document.body.appendChild(dialog); requestAnimationFrame(() => { if (!document.body.contains(dialog)) { console.error(`[Dialog] Open animation cancelled: ${titleText}`); return; } dialog.classList.add("is-open"); closeBtn.focus(); console.log(`[Dialog] Dialog opened: ${titleText}`); }); return dialog; };
@@ -1266,6 +1444,48 @@ const renderCustomShortcutDialogList = (listRoot, dialog, onChange) => { if (!li
 const buildCustomizePanel = (dialog) => {
   const panel = document.createElement("div");
   panel.className = "newtab-settings-panel";
+
+  /* 検索エンジン */
+  const engineSection = createSettingsSection(panel, t("searchEngine"));
+  const engineChoices = document.createElement("div");
+  engineChoices.className = "newtab-settings-row newtab-engine-choices";
+  let customEngineRow = null;
+  const updateEngineUI = () => {
+    refreshChoiceButtons(engineChoices, searchEngine);
+    if (customEngineRow) customEngineRow.hidden = searchEngine !== "other";
+  };
+  const selectEngine = (value) => {
+    searchEngine = normalizeSearchEngine(value);
+    saveSearchEngineSettings();
+    updateEngineUI();
+    console.log(`[SearchEngine] Selected: ${searchEngine}`);
+  };
+  createChoiceButton(engineChoices, "Google", "google", searchEngine, selectEngine);
+  createChoiceButton(engineChoices, "Bing", "bing", searchEngine, selectEngine);
+  createChoiceButton(engineChoices, "Yahoo", "yahoo", searchEngine, selectEngine);
+  createChoiceButton(engineChoices, t("engineOther"), "other", searchEngine, selectEngine);
+  engineSection.appendChild(engineChoices);
+
+  customEngineRow = document.createElement("div");
+  customEngineRow.className = "newtab-settings-row newtab-settings-custom-engine";
+  const customEngineInput = document.createElement("input");
+  customEngineInput.type = "url";
+  customEngineInput.placeholder = "https://example.com/search?q=%s";
+  customEngineInput.value = customSearchEngineUrl;
+  customEngineInput.autocomplete = "off";
+  customEngineInput.spellcheck = false;
+  customEngineInput.inputMode = "url";
+  customEngineInput.setAttribute("aria-label", t("customSearchUrl"));
+  const customEngineHint = document.createElement("p");
+  customEngineHint.className = "newtab-settings-hint";
+  customEngineHint.textContent = t("customSearchUrlHint");
+  customEngineInput.addEventListener("input", () => {
+    customSearchEngineUrl = customEngineInput.value.trim();
+    saveSearchEngineSettings();
+  });
+  customEngineRow.append(customEngineInput, customEngineHint);
+  engineSection.appendChild(customEngineRow);
+  updateEngineUI();
 
   const shortcutSection = createSettingsSection(panel, t("shortcut"));
   const addRow = document.createElement("div");
@@ -1344,6 +1564,10 @@ const buildCustomizePanel = (dialog) => {
   searchInput.autocomplete = "off";
   searchInput.className = "newtab-shortcut-search";
 
+  const visibilityCount = document.createElement("p");
+  visibilityCount.className = "newtab-shortcut-count";
+  visibilityCount.setAttribute("aria-live", "polite");
+
   const toggleList = document.createElement("div");
   toggleList.className = "newtab-shortcut-toggle-list";
 
@@ -1351,48 +1575,107 @@ const buildCustomizePanel = (dialog) => {
     const query = searchInput.value.trim().toLowerCase();
     toggleList.replaceChildren();
     let shownCount = 0;
+    let visibleTotal = 0;
+    let allTotal = 0;
+    const iconMap = window._iconMap || new Map();
 
     for (const category of getShortcutCategories({ includeHidden: true })) {
-      const matches = category.links.filter((link) => {
+      const linksInCategory = Array.isArray(category.links) ? category.links.filter(Boolean) : [];
+      allTotal += linksInCategory.length;
+      visibleTotal += linksInCategory.filter((link) => !isShortcutHidden(link)).length;
+      const matches = linksInCategory.filter((link) => {
+        if (query === "") return true;
         if (isShortcutHidden(link)) return true;
-        return query !== "" && String(link.name).toLowerCase().includes(query);
+        return String(link.name).toLowerCase().includes(query);
       });
       if (matches.length === 0) continue;
 
+      const group = document.createElement("div");
+      group.className = "newtab-shortcut-group";
       const heading = document.createElement("div");
       heading.className = "newtab-shortcut-toggle-category";
       heading.textContent = category.title;
-      toggleList.appendChild(heading);
+      group.appendChild(heading);
+
+      const rows = document.createElement("div");
+      rows.className = "newtab-shortcut-group-rows";
 
       for (const link of matches) {
         const key = getShortcutKey(link);
+        const hidden = isShortcutHidden(link);
         const label = document.createElement("label");
         label.className = "newtab-shortcut-toggle";
+        if (hidden) label.classList.add("is-hidden-shortcut");
+        label.dataset.shortcutKey = key;
 
+        const iconWrap = document.createElement("span");
+        iconWrap.className = "newtab-shortcut-toggle-icon";
+        const iconUrl = link.iconUrl || resolveIconUrl(link.icon, iconMap);
+        if (iconUrl) {
+          const img = document.createElement("img");
+          img.src = iconUrl;
+          img.alt = "";
+          img.width = 24;
+          img.height = 24;
+          img.loading = "lazy";
+          img.decoding = "async";
+          img.addEventListener("error", () => { img.remove(); iconWrap.textContent = String(link.name || "?").slice(0, 1).toUpperCase(); }, { once: true });
+          iconWrap.appendChild(img);
+        } else {
+          iconWrap.textContent = String(link.name || "?").slice(0, 1).toUpperCase();
+        }
+
+        const info = document.createElement("span");
+        info.className = "newtab-shortcut-toggle-info";
+        const name = document.createElement("span");
+        name.className = "newtab-shortcut-toggle-name";
+        name.textContent = link.name;
+        let subText = "";
+        if (link.customId) subText = String(link.url || "");
+        else { try { subText = new URL(link.url).hostname.replace(/^www\./, ""); } catch { subText = ""; } }
+        info.appendChild(name);
+        if (subText) {
+          const sub = document.createElement("span");
+          sub.className = "newtab-shortcut-toggle-sub";
+          sub.textContent = subText;
+          info.appendChild(sub);
+        }
+
+        const switchWrap = document.createElement("span");
+        switchWrap.className = "newtab-shortcut-switch";
         const checkbox = document.createElement("input");
         checkbox.type = "checkbox";
-        checkbox.checked = !isShortcutHidden(link);
+        checkbox.className = "newtab-shortcut-toggle-input";
+        checkbox.checked = !hidden;
+        checkbox.setAttribute("aria-label", link.name);
         checkbox.addEventListener("change", async () => {
-          const ok = await setShortcutHidden(key, !checkbox.checked);
-          if (!ok) checkbox.checked = !checkbox.checked;
+          const nextHidden = !checkbox.checked;
+          const ok = await setShortcutHidden(key, nextHidden);
+          if (!ok) { checkbox.checked = !checkbox.checked; return; }
+          console.log(`[Settings] Shortcut visibility changed: ${link.name} -> ${nextHidden ? "hidden" : "visible"}`);
           renderVisibilityList();
         });
+        const track = document.createElement("span");
+        track.className = "newtab-shortcut-switch-track";
+        track.setAttribute("aria-hidden", "true");
+        switchWrap.append(checkbox, track);
 
-        const name = document.createElement("span");
-        name.textContent = link.name;
-        label.append(checkbox, name);
-        toggleList.appendChild(label);
+        label.append(iconWrap, info, switchWrap);
+        rows.appendChild(label);
         shownCount += 1;
       }
+      group.appendChild(rows);
+      toggleList.appendChild(group);
     }
 
     if (shownCount === 0) {
       const empty = document.createElement("p");
-      empty.className = "newtab-settings-hint";
+      empty.className = "newtab-settings-hint newtab-shortcut-empty";
       empty.textContent = t("shortcutNoMatch");
       toggleList.appendChild(empty);
     }
-    console.log(`[Settings] Visibility list rendered: ${shownCount} item(s), query="${query}".`);
+    visibilityCount.textContent = t("visibleShortcutsCount").replace("{shown}", String(visibleTotal)).replace("{total}", String(allTotal));
+    console.log(`[Settings] Visibility list rendered: ${shownCount} item(s), visible=${visibleTotal}/${allTotal}, query="${query}".`);
   };
 
   panel.__refreshVisibilityList = renderVisibilityList;
@@ -1412,7 +1695,37 @@ const buildCustomizePanel = (dialog) => {
     renderVisibilityList();
   });
 
-  visibilitySection.append(visibilityHint, searchInput, toggleList, restoreButton);
+  const resetOrderButton = document.createElement("button");
+  resetOrderButton.type = "button";
+  resetOrderButton.className = "newtab-settings-action newtab-reset-order";
+  resetOrderButton.textContent = t("resetOrder");
+  const orderHint = document.createElement("p");
+  orderHint.className = "newtab-settings-hint newtab-reset-order-feedback";
+  orderHint.setAttribute("aria-live", "polite");
+  orderHint.hidden = true;
+  let orderFeedbackTimer = 0;
+  const syncResetOrderButton = () => {
+    const hasOrder = loadShortcutOrder().length > 0;
+    resetOrderButton.disabled = !hasOrder;
+    resetOrderButton.classList.toggle("is-disabled", !hasOrder);
+  };
+  resetOrderButton.addEventListener("click", () => {
+    if (!loadShortcutOrder().length) { syncResetOrderButton(); return; }
+    clearShortcutOrder();
+    renderShortcuts(window._iconMap || new Map());
+    syncResetOrderButton();
+    orderHint.textContent = t("resetOrderDone");
+    orderHint.hidden = false;
+    window.clearTimeout(orderFeedbackTimer);
+    orderFeedbackTimer = window.setTimeout(() => { orderHint.hidden = true; }, 2200);
+    console.log("[ShortcutOrder] Reset from settings.");
+  });
+  syncResetOrderButton();
+
+  const visibilityActions = document.createElement("div");
+  visibilityActions.className = "newtab-settings-links newtab-shortcut-actions";
+  visibilityActions.append(restoreButton, resetOrderButton);
+  visibilitySection.append(visibilityHint, searchInput, visibilityCount, toggleList, visibilityActions, orderHint);
   renderVisibilityList();
 
   const appearanceSection = createSettingsSection(panel, t("appearance"));
@@ -1952,6 +2265,7 @@ const anchor = document.createElement("a");
 anchor.className = "main-shortcut-item";
 anchor.href = link.url;
 anchor.rel = "noopener noreferrer";
+anchor.setAttribute("draggable", "false");
 anchor.dataset.shortcutName = String(link.name);
 anchor.dataset.shortcutCategory = String(categoryTitle || "");
 anchor.dataset.shortcutKey = getShortcutKey(link);
@@ -2180,6 +2494,7 @@ requestMotionFrame();
 
 const onPointerMove = (event) => {
 if (event.pointerType === "touch") return;
+if (root.__shortcutDragActive) return;
 const target = event.target instanceof Element ? event.target : null;
 const anchor = target?.closest(".main-shortcut-item");
 if (!anchor || !root.contains(anchor)) {
@@ -2288,6 +2603,8 @@ const setupShortcutHideGesture = (root) => {
   let pressTimer = 0;
   let pressState = null;
   let suppressClick = false;
+  let dragState = null;
+  let dragFrame = 0;
 
   const cancelPress = () => {
     if (pressTimer) { clearTimeout(pressTimer); pressTimer = 0; }
@@ -2297,32 +2614,218 @@ const setupShortcutHideGesture = (root) => {
     const el = target instanceof Element ? target.closest(".main-shortcut-item") : null;
     return el && root.contains(el) ? el : null;
   };
+  const getReorderItems = () => root.__shortcutReorder?.getItems?.() || [];
+  const layoutShortcuts = () => {
+    if (typeof root.__shortcutReorder?.layout === "function") root.__shortcutReorder.layout({ requestAds: false });
+  };
+  const getCurrentKeys = () => getReorderItems().map((item) => item.dataset.shortcutKey || "");
+
+  const updateGhostPosition = (clientX, clientY) => {
+    const state = dragState;
+    if (!state?.ghost) return;
+    const left = clientX + (state.offsetX || 0) - 32;
+    const top = clientY + (state.offsetY || 0) - 40;
+    state.ghost.style.left = `${left}px`;
+    state.ghost.style.top = `${top}px`;
+  };
+
+  const reorderAtPoint = (clientX, clientY) => {
+    const state = dragState;
+    if (!state?.active) return;
+    const under = document.elementFromPoint(clientX, clientY);
+    const target = under instanceof Element ? under.closest(".main-shortcut-item") : null;
+    if (!target || target === state.anchor || !root.contains(target)) return;
+    const items = getReorderItems();
+    const from = items.indexOf(state.anchor);
+    const to = items.indexOf(target);
+    if (from < 0 || to < 0 || from === to) return;
+    items.splice(from, 1);
+    items.splice(to, 0, state.anchor);
+    layoutShortcuts();
+    console.log(`[ShortcutOrder] Preview move: ${state.anchor.dataset.shortcutName || "item"} ${from} -> ${to}`);
+  };
+
+  const stopAutoScroll = () => {
+    if (dragFrame) { cancelAnimationFrame(dragFrame); dragFrame = 0; }
+  };
+  const startAutoScroll = () => {
+    if (dragFrame) return;
+    const step = () => {
+      dragFrame = 0;
+      if (!dragState?.active) return;
+      const y = dragState.lastY;
+      const edge = 72;
+      let delta = 0;
+      if (y < edge) delta = -Math.ceil((edge - y) / 6);
+      else if (y > window.innerHeight - edge) delta = Math.ceil((y - (window.innerHeight - edge)) / 6);
+      if (delta === 0) return;
+      window.scrollBy(0, delta);
+      reorderAtPoint(dragState.lastX, dragState.lastY);
+      dragFrame = requestAnimationFrame(step);
+    };
+    dragFrame = requestAnimationFrame(step);
+  };
+
+  const beginDrag = (event) => {
+    const state = dragState;
+    if (!state || state.active) return;
+    const anchor = state.anchor;
+    state.active = true;
+    const box = anchor.querySelector(".main-shortcut-box");
+    const rect = (box || anchor).getBoundingClientRect();
+    anchor.classList.add("is-dragging", "is-drag-source");
+    root.classList.add("is-reordering");
+    document.body.classList.add("shortcut-reordering");
+    closeShortcutHidePopup();
+    root.__shortcutInteractions?.reset?.();
+
+    const ghost = anchor.cloneNode(true);
+    ghost.classList.remove("is-drag-ready", "is-dragging", "is-drag-source");
+    ghost.classList.add("shortcut-drag-ghost");
+    ghost.removeAttribute("href");
+    ghost.removeAttribute("aria-label");
+    ghost.setAttribute("aria-hidden", "true");
+    ghost.setAttribute("draggable", "false");
+    ghost.style.left = `${rect.left + rect.width / 2 - 32}px`;
+    ghost.style.top = `${rect.top + rect.height / 2 - 40}px`;
+    ghost.style.width = "64px";
+    ghost.style.height = "80px";
+    document.body.appendChild(ghost);
+    state.ghost = ghost;
+    state.offsetX = rect.left + rect.width / 2 - state.startX;
+    state.offsetY = rect.top + rect.height / 2 - state.startY;
+    updateGhostPosition(event.clientX, event.clientY);
+    console.log(`[ShortcutOrder] Drag started: ${anchor.dataset.shortcutName || anchor.dataset.shortcutKey || "item"}`);
+  };
+
+  const endDragState = (commit) => {
+    const state = dragState;
+    if (!state) return;
+    dragState = null;
+    stopAutoScroll();
+    window.removeEventListener("pointermove", onDragMove, true);
+    window.removeEventListener("pointerup", onDragEnd, true);
+    window.removeEventListener("pointercancel", onDragCancel, true);
+    if (state.ghost) state.ghost.remove();
+    state.anchor.classList.remove("is-drag-ready", "is-dragging", "is-drag-source");
+    root.classList.remove("is-reordering");
+    root.__shortcutDragActive = false;
+    document.body.classList.remove("shortcut-reordering");
+    if (commit === false) {
+      const items = getReorderItems();
+      if (Array.isArray(state.originalItems)) {
+        items.length = 0;
+        items.push(...state.originalItems);
+      }
+      layoutShortcuts();
+    } else if (commit === true) {
+      saveShortcutOrder(getCurrentKeys());
+      layoutShortcuts();
+    }
+    root.__shortcutInteractions?.reset?.();
+  };
+
+  const onDragMove = (event) => {
+    const state = dragState;
+    if (!state) return;
+    if (state.pointerId !== undefined && event.pointerId !== undefined && state.pointerId !== event.pointerId) return;
+    state.lastX = event.clientX;
+    state.lastY = event.clientY;
+    if (!state.active) {
+      const dist = Math.hypot(event.clientX - state.startX, event.clientY - state.startY);
+      if (dist < DRAG_START_MOVE_PX) return;
+      beginDrag(event);
+    }
+    updateGhostPosition(event.clientX, event.clientY);
+    reorderAtPoint(event.clientX, event.clientY);
+    const edge = 72;
+    if (event.clientY < edge || event.clientY > window.innerHeight - edge) startAutoScroll();
+  };
+
+  const onDragEnd = (event) => {
+    const state = dragState;
+    if (!state) return;
+    if (event && state.pointerId !== undefined && event.pointerId !== undefined && state.pointerId !== event.pointerId) return;
+    if (event) { state.lastX = event.clientX; state.lastY = event.clientY; }
+    if (!state.active) {
+      // 長押しして動かさずに離した場合は、従来どおり非表示ポップアップを開く
+      const anchor = state.anchor;
+      const x = state.startX;
+      const y = state.startY;
+      endDragState(null);
+      openShortcutHidePopup(anchor, x, y);
+      console.log(`[ShortcutHide] Long-press popup opened: ${anchor.dataset.shortcutName || anchor.dataset.shortcutKey || "item"}`);
+      return;
+    }
+    reorderAtPoint(state.lastX, state.lastY);
+    const name = state.anchor.dataset.shortcutName || state.anchor.dataset.shortcutKey || "item";
+    endDragState(true);
+    suppressClick = true;
+    console.log(`[ShortcutOrder] Dropped: ${name} -> ${getCurrentKeys().length} item(s) saved.`);
+  };
+
+  const onDragCancel = (event) => {
+    const state = dragState;
+    if (!state) return;
+    if (event && state.pointerId !== undefined && event.pointerId !== undefined && state.pointerId !== event.pointerId) return;
+    const wasActive = state.active;
+    endDragState(wasActive ? false : null);
+    console.log(`[ShortcutOrder] Drag cancelled (active=${wasActive}).`);
+  };
+
+  const startDragReady = (state) => {
+    if (dragState) return;
+    root.__shortcutInteractions?.reset?.();
+    root.__shortcutDragActive = true;
+    suppressClick = true; // 長押し後のリンク遷移を防ぐ
+    state.anchor.classList.add("is-drag-ready");
+    dragState = {
+      anchor: state.anchor,
+      ghost: null,
+      pointerId: state.pointerId,
+      startX: state.x,
+      startY: state.y,
+      lastX: state.x,
+      lastY: state.y,
+      active: false,
+      originalItems: [...getReorderItems()]
+    };
+    window.addEventListener("pointermove", onDragMove, true);
+    window.addEventListener("pointerup", onDragEnd, true);
+    window.addEventListener("pointercancel", onDragCancel, true);
+    console.log(`[ShortcutOrder] Long-press ready: ${state.anchor.dataset.shortcutName || state.anchor.dataset.shortcutKey || "item"}`);
+  };
 
   // 右クリック
   root.addEventListener("contextmenu", (event) => {
     const anchor = findAnchor(event.target);
     if (!anchor) return;
     event.preventDefault();
+    if (dragState) return;
     cancelPress();
     openShortcutHidePopup(anchor, event.clientX, event.clientY);
   });
 
-  // 長押し（タッチ・ペン）
+  // 長押し（マウス・タッチ・ペン）で並び替え準備。動かせばドラッグ、動かさず離せば非表示ポップアップ
   root.addEventListener("pointerdown", (event) => {
     suppressClick = false;
-    if (event.pointerType === "mouse") return;
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    if (dragState) return;
     const anchor = findAnchor(event.target);
     if (!anchor) return;
     cancelPress();
-    pressState = { x: event.clientX, y: event.clientY, anchor };
+    closeShortcutHidePopup();
+    pressState = { x: event.clientX, y: event.clientY, anchor, pointerId: event.pointerId, pointerType: event.pointerType };
     pressTimer = window.setTimeout(() => {
       pressTimer = 0;
       if (!pressState) return;
-      const { x, y, anchor: target } = pressState;
+      const state = pressState;
       pressState = null;
-      suppressClick = true; // 長押し後のリンク遷移を防ぐ
-      openShortcutHidePopup(target, x, y);
-    }, LONG_PRESS_MS);
+      startDragReady(state);
+      if (state.pointerType !== "mouse" && typeof navigator.vibrate === "function") {
+        try { navigator.vibrate(8); } catch (error) { console.log("[ShortcutOrder] Vibration unavailable."); }
+      }
+    }, DRAG_LONG_PRESS_MS);
   }, { passive: true });
 
   root.addEventListener("pointermove", (event) => {
@@ -2332,6 +2835,22 @@ const setupShortcutHideGesture = (root) => {
     if (Math.hypot(dx, dy) > LONG_PRESS_MOVE_PX) cancelPress();
   }, { passive: true });
   ["pointerup", "pointercancel", "pointerleave"].forEach(type => root.addEventListener(type, cancelPress, { passive: true }));
+
+  // タッチで長押し後にスクロールが始まらないようにする
+  root.addEventListener("touchmove", (event) => {
+    if (!dragState) return;
+    if (!dragState.active) {
+      const touch = event.touches?.[0];
+      if (!touch) return;
+      if (Math.hypot(touch.clientX - dragState.startX, touch.clientY - dragState.startY) < DRAG_START_MOVE_PX) return;
+    }
+    if (event.cancelable) event.preventDefault();
+  }, { passive: false });
+
+  // ネイティブのリンクドラッグを抑止
+  root.addEventListener("dragstart", (event) => {
+    if (findAnchor(event.target)) event.preventDefault();
+  });
 
   root.addEventListener("click", (event) => {
     if (!suppressClick) return;
@@ -2457,6 +2976,11 @@ const renderShortcuts = (iconMap) => {
       renderedShortcutCount += 1;
     }
   }
+  // 保存済みのカスタム並び順を適用する（未登録のキーは既定の並びのまま末尾へ）
+  const orderedShortcutItems = applyShortcutOrder(shortcutItems);
+  shortcutItems.length = 0;
+  shortcutItems.push(...orderedShortcutItems);
+  const shortcutAdEl = createShortcutAd();
 // 行の個数は「通常 → 1つ減らす → 通常 → 1つ減らす…」を繰り返す
 // 各行の中では、奇数番号と偶数番号のうち少ない方を先頭にする（同数なら行ごとに交互）
 const buildOddEvenRows = (items, maxPerRow) => {
@@ -2485,7 +3009,7 @@ const buildOddEvenRows = (items, maxPerRow) => {
   }
   return rows;
 };
-const renderShortcutRows = () => {
+const renderShortcutRows = ({ requestAds = true } = {}) => {
   if (!links.isConnected) {
     console.error("[ShortcutLayout] Cannot calculate rows: shortcut list is not connected.");
     return;
@@ -2510,19 +3034,25 @@ const renderShortcutRows = () => {
   });
 
   // 広告は一番下に1つだけ
-  nextFragment.appendChild(createShortcutAd());
+  nextFragment.appendChild(shortcutAdEl);
 
   links.replaceChildren(nextFragment);
 
-  rows.forEach((ordered, rowIndex) => {
-    const names = ordered.map((el) => el.dataset.shortcutName).join(" | ");
-    console.log(`[ShortcutLayout] row ${rowIndex + 1} (${ordered.length}件): ${names}`);
-  });
-  requestShortcutAds(root).catch((error) => console.error("[ShortcutAd] Ad request processing failed:", error));
+  if (requestAds) {
+    rows.forEach((ordered, rowIndex) => {
+      const names = ordered.map((el) => el.dataset.shortcutName).join(" | ");
+      console.log(`[ShortcutLayout] row ${rowIndex + 1} (${ordered.length}件): ${names}`);
+    });
+    requestShortcutAds(root).catch((error) => console.error("[ShortcutAd] Ad request processing failed:", error));
+  }
 };
 
   section.appendChild(links);
   root.appendChild(section);
+  root.__shortcutReorder = {
+    getItems: () => shortcutItems,
+    layout: (options) => renderShortcutRows(options || { requestAds: false })
+  };
   renderShortcutRows();
 
   if (root.__shortcutRowLayout?.destroy) root.__shortcutRowLayout.destroy();
@@ -2535,7 +3065,7 @@ const renderShortcutRows = () => {
   };
   window.addEventListener("resize", rowResizeHandler, { passive: true });
   root.__shortcutRowLayout = {
-    refresh: renderShortcutRows,
+    refresh: () => renderShortcutRows({ requestAds: false }),
     destroy: () => {
       if (rowResizeHandler) window.removeEventListener("resize", rowResizeHandler);
       rowResizeHandler = null;
@@ -2630,18 +3160,47 @@ const setupRolePlaceholder = () => {
   let hoveredRoleButton = null;
   let focusedRoleButton = null;
 
-  const getRoleButtonLabel = (button) => {
+  /* アクセス後3秒は「検索単語を入力」、その後は6つのヒントを順番に表示 */
+  const pageStartRaw = Number(window.__saetabPageStart);
+  const pageStart = Number.isFinite(pageStartRaw) && pageStartRaw > 0 ? pageStartRaw : Date.now();
+  let hintIndex = 0;
+  let hintsStarted = false;
+  let hintIntervalId = 0;
+  let introTimeoutId = 0;
+
+  const getRoleButtonTitle = (button) => {
     if (!button) return "";
     const spanText = button.querySelector("span")?.textContent?.trim();
     if (spanText) return spanText;
     return (button.getAttribute("aria-label") || "").trim();
   };
 
+  const getCurrentHintText = () => {
+    if (!hintsStarted) return t("searchPlaceholder");
+    const key = PLACEHOLDER_HINT_KEYS[hintIndex % PLACEHOLDER_HINT_KEYS.length];
+    return t(key);
+  };
+
   const refreshSearchPlaceholder = () => {
     const currentSearchBox = document.getElementById("searchBox");
     if (!currentSearchBox) { console.error(`${NS} Required element not found: #searchBox`); return; }
-    const roleLabel = getRoleButtonLabel(hoveredRoleButton || focusedRoleButton);
-    currentSearchBox.placeholder = roleLabel || t("searchPlaceholder");
+    // 入力中はプレースホルダーを動かして邪魔しない
+    if (currentSearchBox.value !== "") return;
+    const roleLabel = getRoleButtonTitle(hoveredRoleButton || focusedRoleButton);
+    currentSearchBox.placeholder = roleLabel || getCurrentHintText();
+  };
+
+  const startHints = () => {
+    if (hintsStarted) return;
+    hintsStarted = true;
+    introTimeoutId = 0;
+    hintIndex = 0;
+    refreshSearchPlaceholder();
+    hintIntervalId = window.setInterval(() => {
+      hintIndex = (hintIndex + 1) % PLACEHOLDER_HINT_KEYS.length;
+      refreshSearchPlaceholder();
+    }, PLACEHOLDER_HINT_INTERVAL_MS);
+    console.log(`${NS} Placeholder hints started (${PLACEHOLDER_HINT_KEYS.length} hints).`);
   };
 
   const bindRoleButtons = () => {
@@ -2668,6 +3227,7 @@ const setupRolePlaceholder = () => {
   };
 
   bindRoleButtons();
+  searchBox.addEventListener("input", refreshSearchPlaceholder);
 
   // 言語切替でボタンの span ラベルが書き換わったときも、
   // 表示中の役割表示と元のプレースホルダーの両方を最新の言語へ追従させる
@@ -2675,6 +3235,10 @@ const setupRolePlaceholder = () => {
     bindRoleButtons();
     refreshSearchPlaceholder();
   }).observe(roleButtonGroup, { childList: true, subtree: true, characterData: true });
+
+  const elapsed = Date.now() - pageStart;
+  if (elapsed >= PLACEHOLDER_INTRO_MS) startHints();
+  else introTimeoutId = window.setTimeout(startHints, PLACEHOLDER_INTRO_MS - elapsed);
 
   refreshSearchPlaceholder();
   console.log(`${NS} Role button placeholder script initialized`);
@@ -2707,6 +3271,7 @@ const init = async () => {
   await wallpaperTask;
   try { await loadCustomShortcutData(); } catch (error) { customShortcutsCache = []; console.error("[Settings] Custom shortcut init failed:", error); }
   try { await loadHiddenShortcuts(); } catch (error) { hiddenShortcutKeys = new Set(); console.error("[Settings] Hidden shortcut init failed:", error); }
+  loadSearchEngineSettings();
   applyUILanguage();
   applyAppearanceSettings();
   setupRolePlaceholder();

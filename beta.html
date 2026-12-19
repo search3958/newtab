@@ -1318,6 +1318,108 @@ input::placeholder {
     }
 }
 
+/* ============================================================
+   Beta: search engine setting / shortcut visibility list / drag reorder
+   ============================================================ */
+
+/* ---------- Settings: search engine ---------- */
+.newtab-settings-row[hidden] { display: none; }
+.newtab-engine-choices { flex-wrap: wrap; }
+.newtab-engine-choices .newtab-settings-choice { min-width: 0; padding-left: 8px; padding-right: 8px; overflow: hidden; text-overflow: ellipsis; }
+.newtab-settings-custom-engine > input { flex: 1 1 100%; font-size: 13px; }
+.newtab-settings-custom-engine .newtab-settings-hint { flex: 1 1 100%; margin-top: -2px; }
+@media (prefers-color-scheme: dark) {
+    .newtab-settings-custom-engine > input { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.14); color: #fff; }
+    .newtab-settings-custom-engine > input::placeholder { color: rgba(255, 255, 255, 0.45); }
+}
+
+/* ---------- Settings: shortcut visibility list ---------- */
+.newtab-shortcut-search { flex: 1 1 100%; width: 100%; height: 38px; padding: 0 14px; }
+.newtab-shortcut-count { margin: 0; padding: 0 4px; font-size: 11px; line-height: 1.3; color: #888; }
+.newtab-shortcut-toggle-list { display: flex; flex-direction: column; gap: 10px; max-height: 320px; padding: 2px; margin: -2px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.newtab-shortcut-group { display: flex; flex-direction: column; gap: 5px; }
+.newtab-shortcut-group-rows { display: flex; flex-direction: column; gap: 4px; }
+.newtab-shortcut-toggle-category { margin: 2px 4px 0; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #7a8480; }
+.newtab-shortcut-toggle { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 16px; corner-shape: superellipse(1.5); background: rgba(255, 255, 255, 0.72); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.03); cursor: pointer; transition: background 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease; -webkit-tap-highlight-color: transparent; }
+.newtab-shortcut-toggle:hover { background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07); }
+.newtab-shortcut-toggle:active { transform: scale(0.985); }
+.newtab-shortcut-toggle.is-hidden-shortcut { background: rgba(255, 255, 255, 0.38); }
+.newtab-shortcut-toggle.is-hidden-shortcut .newtab-shortcut-toggle-name { color: #999; }
+.newtab-shortcut-toggle.is-hidden-shortcut .newtab-shortcut-toggle-icon { opacity: 0.5; filter: grayscale(1); }
+.newtab-shortcut-toggle-icon { width: 30px; height: 30px; flex: 0 0 30px; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 9px; background: #fff; color: #666; font-size: 13px; font-weight: 600; }
+.newtab-shortcut-toggle-icon img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.newtab-shortcut-toggle-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.newtab-shortcut-toggle-name { font-size: 14px; line-height: 1.25; color: #111; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.newtab-shortcut-toggle-sub { font-size: 10px; line-height: 1.2; color: #8a8a8a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.newtab-shortcut-switch { position: relative; flex: 0 0 auto; width: 44px; height: 26px; display: inline-flex; }
+.newtab-shortcut-toggle-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+.newtab-shortcut-switch-track { position: absolute; inset: 0; border-radius: 99px; background: rgba(0, 0, 0, 0.16); transition: background 0.2s ease; pointer-events: none; }
+.newtab-shortcut-switch-track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22); transition: transform 0.2s cubic-bezier(.3, .7, .3, 1); }
+.newtab-shortcut-toggle-input:checked + .newtab-shortcut-switch-track { background: #496; }
+.newtab-shortcut-toggle-input:checked + .newtab-shortcut-switch-track::after { transform: translateX(18px); }
+.newtab-shortcut-toggle-input:focus-visible + .newtab-shortcut-switch-track { outline: 2px solid #496; outline-offset: 2px; }
+.newtab-shortcut-actions { margin-top: 4px; }
+.newtab-settings-action:disabled, .newtab-settings-action.is-disabled { opacity: 0.45; cursor: default; pointer-events: none; }
+.newtab-reset-order-feedback { margin: -4px 4px 0; color: #496; }
+.newtab-shortcut-empty { padding: 14px 4px; text-align: center; }
+
+@media (prefers-color-scheme: dark) {
+    .newtab-shortcut-search { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.14); color: #fff; }
+    .newtab-shortcut-search::placeholder { color: rgba(255, 255, 255, 0.45); }
+    .newtab-shortcut-count { color: #999; }
+    .newtab-shortcut-toggle-category { color: #9aa6a1; }
+    .newtab-shortcut-toggle { background: rgba(255, 255, 255, 0.07); }
+    .newtab-shortcut-toggle:hover { background: rgba(255, 255, 255, 0.13); }
+    .newtab-shortcut-toggle.is-hidden-shortcut { background: rgba(255, 255, 255, 0.03); }
+    .newtab-shortcut-toggle.is-hidden-shortcut .newtab-shortcut-toggle-name { color: #777; }
+    .newtab-shortcut-toggle-icon { background: rgba(255, 255, 255, 0.12); color: #ddd; }
+    .newtab-shortcut-toggle-name { color: #fff; }
+    .newtab-shortcut-toggle-sub { color: #999; }
+    .newtab-shortcut-switch-track { background: rgba(255, 255, 255, 0.2); }
+    .newtab-shortcut-toggle-input:checked + .newtab-shortcut-switch-track { background: #7FB; }
+    .newtab-shortcut-toggle-input:checked + .newtab-shortcut-switch-track::after { background: #111; }
+    .newtab-shortcut-toggle-input:focus-visible + .newtab-shortcut-switch-track { outline-color: #7FB; }
+    .newtab-reset-order-feedback { color: #7FB; }
+}
+
+/* ---------- Shortcut long-press drag reorder ---------- */
+.main-shortcut-item { -webkit-user-drag: none; cursor: pointer; }
+.main-shortcut-item.is-drag-ready { cursor: grabbing; }
+.main-shortcut-item.is-drag-ready .main-shortcut-box { scale: 1.14; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32); animation: shortcut-drag-wiggle 0.3s ease-in-out infinite alternate; }
+.main-shortcut-item.is-dragging { cursor: grabbing; }
+.main-shortcut-item.is-drag-source { opacity: 0.25 !important; }
+.main-shortcut-item.is-drag-source .main-shortcut-box { box-shadow: none; }
+@keyframes shortcut-drag-wiggle {
+    from { rotate: -2deg; }
+    to { rotate: 2deg; }
+}
+body.shortcut-reordering { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+body.shortcut-reordering .main-shortcut-item { cursor: grabbing; }
+.shortcut-drag-ghost {
+    position: fixed !important;
+    z-index: 10000;
+    margin: 0 !important;
+    pointer-events: none !important;
+    animation: none !important;
+    opacity: 1 !important;
+    scale: 1 !important;
+    translate: none !important;
+    transition: none !important;
+    cursor: grabbing;
+    filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.3));
+}
+.shortcut-drag-ghost .main-shortcut-box { scale: 1.12; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32); animation: shortcut-drag-wiggle 0.3s ease-in-out infinite alternate; }
+.shortcut-drag-ghost .main-shortcut-label { scale: 1.15; }
+@media (prefers-reduced-motion: reduce) {
+    .main-shortcut-item.is-drag-ready .main-shortcut-box,
+    .shortcut-drag-ghost .main-shortcut-box { animation: none; }
+}
+
+/* Keep the hint text readable in the narrow mobile search box */
+@media (max-width: 520px) {
+    #searchBox::placeholder { font-size: 12px; }
+}
+
 </style>
   <!-- SEO -->
   <meta name="description" content="SaeTab 7 のベータ版ページです。アプリ内検索、カスタマイズ、履歴を試せます。">
@@ -1384,6 +1486,7 @@ input::placeholder {
 
     const NS = "[SearchBox]";
     let afJsLoaded = false;
+    try { if (!window.__saetabPageStart) window.__saetabPageStart = Date.now(); } catch (error) {}
 
     /**
      * 検索単語の入力を促すプレースホルダー（言語に応じて切り替え）
