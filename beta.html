@@ -1257,6 +1257,66 @@ input::placeholder {
     }
 }
 
+/* ---------- Scroll-driven shortcut depth (CSS only; replaces JS ShortcutDepth) ----------
+   Shapes: scale / opacity / translate (individual properties) on the item so the
+   hover motion on the child .main-shortcut-box (transform + box scale) never collides.
+   The subject passes the focus line (30vh) at about 68% of the view() cover range
+   for the 80px-tall item, whichever the viewport height.
+   translate: rows near the top edge slide down and rows near the bottom edge slide
+   up (vertical inward movement only; no horizontal translation). */
+@keyframes shortcut-depth {
+    0% {
+        scale: 0.7;
+        opacity: 0;
+        translate: 0 14px;
+        animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    68% {
+        scale: 1;
+        opacity: 1;
+        translate: 0 0;
+        animation-timing-function: cubic-bezier(0.55, 0.085, 0.68, 0.53);
+    }
+    100% {
+        scale: 0.7;
+        opacity: 0;
+        translate: 0 -14px;
+    }
+}
+
+@keyframes shortcut-depth-ad {
+    0% {
+        scale: 0.7;
+        translate: 0 14px;
+        animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    68% {
+        scale: 1;
+        translate: 0 0;
+        animation-timing-function: cubic-bezier(0.55, 0.085, 0.68, 0.53);
+    }
+    100% {
+        scale: 0.7;
+        translate: 0 -14px;
+    }
+}
+
+@supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+        .main-shortcut-item {
+            animation: shortcut-depth linear both;
+            animation-timeline: view();
+            animation-range: cover 0% cover 100%;
+        }
+
+        .main-shortcut-ad {
+            animation: shortcut-depth-ad linear both;
+            animation-timeline: view();
+            animation-range: cover 0% cover 100%;
+        }
+    }
+}
+
 </style>
   <!-- SEO -->
   <meta name="description" content="SaeTab 7 のベータ版ページです。アプリ内検索、カスタマイズ、履歴を試せます。">
@@ -1394,69 +1454,6 @@ input::placeholder {
             applySearchPlaceholder();
             focusSearchBox();
         }, { once: true });
-    }
-
-    /**
-     * 検索ボックス左の3ボタン（アプリ内検索・設定・履歴）に
-     * ホバー／フォーカスしたとき、そのボタンの役割をプレースホルダーに表示する。
-     * ボタンのラベルは言語切替で span の中身が変わるので、都度読み取る。
-     */
-    const ROLE_BUTTON_SELECTOR = ".app-search-buttons .search-btn";
-    let hoveredRoleButton = null;
-    let focusedRoleButton = null;
-
-    const getRoleButtonLabel = (button) => {
-        if (!button) return "";
-        const spanText = button.querySelector("span")?.textContent?.trim();
-        if (spanText) return spanText;
-        return (button.getAttribute("aria-label") || "").trim();
-    };
-
-    const refreshSearchPlaceholder = () => {
-        const searchBox = document.getElementById("searchBox");
-        if (!searchBox) {
-            console.error(`${NS} Required element not found: #searchBox`);
-            return;
-        }
-        const roleLabel = getRoleButtonLabel(hoveredRoleButton || focusedRoleButton);
-        searchBox.placeholder = roleLabel || getPlaceholderText();
-    };
-
-    const bindRoleButtons = () => {
-        document.querySelectorAll(ROLE_BUTTON_SELECTOR).forEach((button) => {
-            if (button.dataset.rolePlaceholderBound === "true") return;
-            button.dataset.rolePlaceholderBound = "true";
-            button.addEventListener("mouseenter", () => {
-                hoveredRoleButton = button;
-                refreshSearchPlaceholder();
-            });
-            button.addEventListener("mouseleave", () => {
-                if (hoveredRoleButton === button) hoveredRoleButton = null;
-                refreshSearchPlaceholder();
-            });
-            button.addEventListener("focus", () => {
-                focusedRoleButton = button;
-                refreshSearchPlaceholder();
-            });
-            button.addEventListener("blur", () => {
-                if (focusedRoleButton === button) focusedRoleButton = null;
-                refreshSearchPlaceholder();
-            });
-        });
-    };
-
-    bindRoleButtons();
-    if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", bindRoleButtons, { once: true });
-    }
-
-    // 言語切替でボタンの span ラベルが書き換わったときも、
-    // 表示中の役割表示と元のプレースホルダーの両方を最新の言語へ追従させる
-    const roleButtonGroup = document.querySelector(".app-search-buttons");
-    if (roleButtonGroup) {
-        new MutationObserver(() => {
-            refreshSearchPlaceholder();
-        }).observe(roleButtonGroup, { childList: true, subtree: true, characterData: true });
     }
 
     /**

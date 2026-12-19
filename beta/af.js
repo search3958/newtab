@@ -2231,300 +2231,6 @@ requestMotionFrame();
 console.log("[ShortcutMotion] Shared tooltip and JS-driven 3D interaction initialized.");
 };
 
-const setupShortcutDepthEffect = (root) => {
-if (!root) {
-console.error("[ShortcutDepth] Root element is missing.");
-return;
-}
-root.__shortcutDepthEffect?.destroy?.();
-
-/*
- * Native continuous scrolling remains untouched.
- * Vertical movement is centered at 30vh and uses x^2.5.
- * Horizontal position (relative to .main-shortcut-links width) adds Y travel
- * and scales items down toward the outside. Items move inward toward the
- * focus line, never past it. No horizontal translation is introduced.
- * The independent 3D hover transform remains on the child .main-shortcut-box.
- */
-const MIN_OPACITY = 0;
-const VERTICAL_CURVE_POWER = 2;
-const HORIZONTAL_CURVE_POWER = 5;
-/* 上部は上から16px地点、下部は下から120px地点で大きさ0 */
-const TOP_ZERO_PX = 16;
-const BOTTOM_ZERO_PX = 120;
-/* 端（上端16px・下端120px・左右の端）での目的の大きさ。基準線では1 */
-const MIN_SCALE = 0.7;
-
-let rows = [];
-let frameId = 0;
-let measureFrameId = 0;
-let destroyed = false;
-let resizeObserver = null;
-let mutationObserver = null;
-let measuredItemCount = 0;
-/* main-shortcut-links の中心X・半幅（ビューポート座標）。横方向の基準になる */
-let linksCenterX = 0;
-let linksHalfWidth = 1;
-
-const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
-const getScrollY = () => window.scrollY || document.documentElement.scrollTop || 0;
-
-/*
- * Pure power curves are used on both axes.
- * The response stays almost unchanged close to the reference line,
- * then increases progressively toward the edges.
- */
-const getPowerProgress = (normalizedDistance, power) =>
-Math.pow(clamp(normalizedDistance, 0, 1), power);
-
-const getDepthNodes = () => Array.from(
-root.querySelectorAll(".main-shortcut-item, .main-shortcut-ad")
-).filter((element) => element instanceof HTMLElement);
-
-const clearDepthStyles = (elements = getDepthNodes()) => {
-for (const element of elements) {
-element.style.removeProperty("transform");
-element.style.removeProperty("filter");
-element.style.removeProperty("opacity");
-element.style.removeProperty("will-change");
-}
-};
-
-const applyDepthEffect = () => {
-frameId = 0;
-if (destroyed || rows.length === 0) return;
-
-const viewportHeight = Math.max(window.innerHeight || document.documentElement.clientHeight || 1, 1);
-const scrollY = getScrollY();
-/* 基準線：画面高さの30% */
-const focusY = viewportHeight * 0.30;
-const topZeroY = TOP_ZERO_PX;
-const bottomZeroY = viewportHeight - BOTTOM_ZERO_PX;
-const topSpan = Math.max(focusY - topZeroY, 1);
-const bottomSpan = Math.max(bottomZeroY - focusY, 1);
-
-for (const row of rows) {
-const rowViewportCenterY = row.documentCenterY - scrollY;
-
-/* 基準線からの距離を、上端・下端の0地点までの距離で正規化（0=基準線, 1=0地点） */
-const edgeDistance = rowViewportCenterY < focusY
-? clamp((focusY - rowViewportCenterY) / topSpan, 0, 1)
-: clamp((rowViewportCenterY - focusY) / bottomSpan, 0, 1);
-const verticalProgress = getPowerProgress(edgeDistance, VERTICAL_CURVE_POWER);
-const opacity = 1 - (1 - MIN_OPACITY) * Math.pow(verticalProgress, 1.08);
-
-if (!Number.isFinite(verticalProgress) || !Number.isFinite(opacity)) {
-console.error("[ShortcutDepth] Invalid vertical values; row was reset.", row);
-for (const element of row.elements) clearDepthStyles([element]);
-continue;
-}
-
-const opacityValue = opacity.toFixed(3);
-
-for (const element of row.elements) {
-let horizontalProgress = 0;
-
-if (element.classList.contains("main-shortcut-item")) {
-const itemCenterX = row.horizontalCenters.get(element);
-if (!Number.isFinite(itemCenterX)) {
-console.error("[ShortcutDepth] Missing horizontal measurement; using center size.", element);
-} else {
-/* 横の基準は main-shortcut-links 自体の幅 */
-const horizontalDistance = itemCenterX - linksCenterX;
-const normalizedHorizontalDistance = clamp(Math.abs(horizontalDistance) / linksHalfWidth, 0, 1);
-horizontalProgress = getPowerProgress(normalizedHorizontalDistance, HORIZONTAL_CURVE_POWER);
-}
-}
-
-/* 端（進行度1）で MIN_SCALE、基準で1。縦と横のうち進んでいる方で決める */
-const edgeProgress = Math.max(verticalProgress, horizontalProgress);
-const scale = 1 - (1 - MIN_SCALE) * edgeProgress;
-
-if (!Number.isFinite(scale)) {
-console.error("[ShortcutDepth] Invalid scale; item reset.", element);
-clearDepthStyles([element]);
-continue;
-}
-
-/* 位置の移動は行わない。大きさ（scale）のみ */
-const transformValue = `scale(${scale.toFixed(3)})`;
-if (element.style.transform !== transformValue) element.style.transform = transformValue;
-
-if (element.classList.contains("main-shortcut-item")) {
-if (element.style.opacity !== opacityValue) element.style.opacity = opacityValue;
-if (element.style.willChange !== "transform, opacity") {
-element.style.willChange = "transform, opacity";
-}
-} else if (element.style.willChange !== "transform") {
-element.style.willChange = "transform";
-}
-}
-}
-
-root.__shortcutInteractions?.refreshTooltip?.();
-};
-
-const scheduleVisualUpdate = () => {
-if (destroyed || frameId) return;
-frameId = window.requestAnimationFrame(applyDepthEffect);
-};
-
-const collectLayout = () => {
-measureFrameId = 0;
-if (destroyed) return;
-
-const depthNodes = getDepthNodes();
-if (depthNodes.length === 0) {
-rows = [];
-measuredItemCount = 0;
-console.warn("[ShortcutDepth] No shortcut or ad elements found; waiting for content.");
-return;
-}
-
-/* Read the natural flex layout without any previous depth transform. */
-clearDepthStyles(depthNodes);
-
-/* main-shortcut-links 自体の位置と幅を横方向の基準として測る */
-const linksEl = root.querySelector(".main-shortcut-links");
-if (linksEl) {
-const linksRect = linksEl.getBoundingClientRect();
-if (Number.isFinite(linksRect.left) && Number.isFinite(linksRect.width) && linksRect.width > 0) {
-linksCenterX = linksRect.left + linksRect.width * 0.5;
-linksHalfWidth = Math.max(linksRect.width * 0.5, 1);
-}
-}
-
-const scrollY = getScrollY();
-const rowBuckets = new Map();
-const nextRows = [];
-let adIndex = 0;
-
-for (const element of depthNodes) {
-const rect = element.getBoundingClientRect();
-if (!Number.isFinite(rect.top) || !Number.isFinite(rect.bottom) || !Number.isFinite(rect.left) || !Number.isFinite(rect.right)) {
-console.error("[ShortcutDepth] Invalid element geometry; skipped.", element);
-continue;
-}
-
-if (element.classList.contains("main-shortcut-ad")) {
-nextRows.push({
-elements: [element],
-horizontalCenters: new Map(),
-documentCenterY: rect.top + scrollY + rect.height * 0.5,
-order: rect.top + adIndex++ * 0.001
-});
-continue;
-}
-
-const parent = element.parentElement;
-const isDirectListChild = parent?.classList.contains("main-shortcut-links") === true;
-const isManagedRowChild =
-parent?.classList.contains("main-shortcut-row") === true &&
-parent.parentElement?.classList.contains("main-shortcut-links") === true;
-
-/*
- * The JS row renderer wraps each shortcut in .main-shortcut-row.
- * Accept both that managed structure and the older direct-child structure.
- */
-if (!isDirectListChild && !isManagedRowChild) {
-console.error("[ShortcutDepth] Shortcut item has an unexpected parent; expected .main-shortcut-links or .main-shortcut-row inside it.", element);
-continue;
-}
-
-let parentBuckets = rowBuckets.get(parent);
-if (!parentBuckets) {
-parentBuckets = new Map();
-rowBuckets.set(parent, parentBuckets);
-}
-/* Items sharing the same flex-line top are animated as one visual row. */
-const rowKey = Math.round(rect.top * 2) / 2;
-let bucket = parentBuckets.get(rowKey);
-if (!bucket) {
-bucket = { elements: [], horizontalCenters: new Map(), top: rect.top, bottom: rect.bottom };
-parentBuckets.set(rowKey, bucket);
-}
-bucket.elements.push(element);
-bucket.horizontalCenters.set(element, rect.left + rect.width * 0.5);
-bucket.top = Math.min(bucket.top, rect.top);
-bucket.bottom = Math.max(bucket.bottom, rect.bottom);
-}
-
-for (const parentBuckets of rowBuckets.values()) {
-for (const bucket of parentBuckets.values()) {
-nextRows.push({
-elements: bucket.elements,
-horizontalCenters: bucket.horizontalCenters,
-documentCenterY: (bucket.top + bucket.bottom) * 0.5 + scrollY,
-order: bucket.top
-});
-}
-}
-
-nextRows.sort((a, b) => a.order - b.order);
-rows = nextRows;
-measuredItemCount = depthNodes.length;
-applyDepthEffect();
-console.log(`[ShortcutDepth] Measured ${rows.length} visual row(s) / ${measuredItemCount} element(s). Links center=${linksCenterX.toFixed(1)}px, half width=${linksHalfWidth.toFixed(1)}px, top=${TOP_ZERO_PX}px, bottom=${BOTTOM_ZERO_PX}px.`);
-};
-
-const scheduleMeasure = () => {
-if (destroyed || measureFrameId) return;
-measureFrameId = window.requestAnimationFrame(collectLayout);
-};
-
-const onScroll = () => scheduleVisualUpdate();
-const onResize = () => scheduleMeasure();
-const onVisibilityChange = () => {
-if (!document.hidden) scheduleMeasure();
-};
-
-/* Passive listeners: do not preventDefault, quantize, or call scrollTo. */
-window.addEventListener("scroll", onScroll, { passive: true });
-window.addEventListener("resize", onResize, { passive: true });
-document.addEventListener("visibilitychange", onVisibilityChange);
-if (window.visualViewport) window.visualViewport.addEventListener("resize", onResize, { passive: true });
-
-if (typeof ResizeObserver === "function") {
-resizeObserver = new ResizeObserver(() => scheduleMeasure());
-resizeObserver.observe(root);
-} else {
-console.warn("[ShortcutDepth] ResizeObserver unavailable; using window resize fallback.");
-}
-if (typeof MutationObserver === "function") {
-mutationObserver = new MutationObserver(() => scheduleMeasure());
-mutationObserver.observe(root, { childList: true, subtree: true });
-} else {
-console.warn("[ShortcutDepth] MutationObserver unavailable; dynamic content changes require refresh().");
-}
-
-root.__shortcutDepthEffect = {
-refresh: scheduleMeasure,
-update: scheduleVisualUpdate,
-getStatus: () => ({ rowCount: rows.length, elementCount: measuredItemCount, active: !destroyed }),
-destroy: () => {
-if (destroyed) return;
-destroyed = true;
-if (frameId) window.cancelAnimationFrame(frameId);
-if (measureFrameId) window.cancelAnimationFrame(measureFrameId);
-frameId = 0;
-measureFrameId = 0;
-window.removeEventListener("scroll", onScroll);
-window.removeEventListener("resize", onResize);
-document.removeEventListener("visibilitychange", onVisibilityChange);
-if (window.visualViewport) window.visualViewport.removeEventListener("resize", onResize);
-resizeObserver?.disconnect();
-mutationObserver?.disconnect();
-clearDepthStyles();
-rows = [];
-measuredItemCount = 0;
-if (root.__shortcutDepthEffect) delete root.__shortcutDepthEffect;
-console.log("[ShortcutDepth] Controller destroyed; depth, scale and horizontal-to-vertical styles removed.");
-}
-};
-
-scheduleMeasure();
-console.log("[ShortcutDepth] Vertical depth controller initialized. Scale and inward motion are relative to main-shortcut-links; native continuous scroll is untouched.");
-};
 /* ===== ショートカットの右クリック／長押しで非表示ポップアップ ===== */
 let hidePopupEl = null;
 let hidePopupKey = null;
@@ -2723,7 +2429,6 @@ const renderShortcuts = (iconMap) => {
   const root = getRequiredElement("#mainShortcuts");
   if (!root) return;
   if (root.__shortcutInteractions?.reset) root.__shortcutInteractions.reset();
-  root.__shortcutDepthEffect?.destroy?.();
   root.__shortcutRowLayout?.destroy?.();
   root.replaceChildren();
 
@@ -2827,7 +2532,6 @@ const renderShortcutRows = () => {
     if (nextWidth <= 0 || Math.abs(nextWidth - lastRowWidth) < 1) return;
     lastRowWidth = nextWidth;
     renderShortcutRows();
-    root.__shortcutDepthEffect?.refresh?.();
   };
   window.addEventListener("resize", rowResizeHandler, { passive: true });
   root.__shortcutRowLayout = {
@@ -2841,7 +2545,6 @@ const renderShortcutRows = () => {
   };
 
   setupShortcutInteractions(root);
-  setupShortcutDepthEffect(root);
   setupShortcutHideGesture(root);
   console.log(`[Shortcut] Rendered ${renderedShortcutCount} shortcut(s) in JS-managed rows; skipped ${skippedCategoryCount} invalid category(ies).`);
 };
@@ -2913,6 +2616,69 @@ if (appSearchBtn) appSearchBtn.addEventListener("click", () => { hideMainSuggest
 document.addEventListener("click", (e) => { const dropdown = getEl("#appSearchDropdown"); const appBtn = getEl("#appSearchBtn"); const mainDropdown = getEl(`#${MAIN_SUGGESTION_ID}`); if (dropdown && !dropdown.contains(e.target) && appBtn && !appBtn.contains(e.target) && e.target !== searchBox && !e.target.closest(".app-search-item")) console.log("[AppSearch] Outside click ignored; suggestions remain visible."); if (mainDropdown && !mainDropdown.contains(e.target) && e.target !== searchBox) console.log("[MainSuggestion] Outside click ignored; suggestions remain visible."); });
 console.log("[Search] Search handlers initialized.");
 };
+/* ===== 検索ボックス左の3ボタン：ホバー／フォーカスで役割をプレースホルダー表示 ===== */
+const setupRolePlaceholder = () => {
+  const NS = "[SearchBox]";
+  const ROLE_BUTTON_SELECTOR = ".app-search-buttons .search-btn";
+  const searchBox = document.getElementById("searchBox");
+  if (!searchBox) { console.error(`${NS} Required element not found: #searchBox`); return; }
+  const roleButtonGroup = document.querySelector(".app-search-buttons");
+  if (!roleButtonGroup) { console.error(`${NS} Required element not found: .app-search-buttons`); return; }
+  if (roleButtonGroup.dataset.rolePlaceholderBound === "true") return;
+  roleButtonGroup.dataset.rolePlaceholderBound = "true";
+
+  let hoveredRoleButton = null;
+  let focusedRoleButton = null;
+
+  const getRoleButtonLabel = (button) => {
+    if (!button) return "";
+    const spanText = button.querySelector("span")?.textContent?.trim();
+    if (spanText) return spanText;
+    return (button.getAttribute("aria-label") || "").trim();
+  };
+
+  const refreshSearchPlaceholder = () => {
+    const currentSearchBox = document.getElementById("searchBox");
+    if (!currentSearchBox) { console.error(`${NS} Required element not found: #searchBox`); return; }
+    const roleLabel = getRoleButtonLabel(hoveredRoleButton || focusedRoleButton);
+    currentSearchBox.placeholder = roleLabel || t("searchPlaceholder");
+  };
+
+  const bindRoleButtons = () => {
+    document.querySelectorAll(ROLE_BUTTON_SELECTOR).forEach((button) => {
+      if (button.dataset.rolePlaceholderBound === "true") return;
+      button.dataset.rolePlaceholderBound = "true";
+      button.addEventListener("mouseenter", () => {
+        hoveredRoleButton = button;
+        refreshSearchPlaceholder();
+      });
+      button.addEventListener("mouseleave", () => {
+        if (hoveredRoleButton === button) hoveredRoleButton = null;
+        refreshSearchPlaceholder();
+      });
+      button.addEventListener("focus", () => {
+        focusedRoleButton = button;
+        refreshSearchPlaceholder();
+      });
+      button.addEventListener("blur", () => {
+        if (focusedRoleButton === button) focusedRoleButton = null;
+        refreshSearchPlaceholder();
+      });
+    });
+  };
+
+  bindRoleButtons();
+
+  // 言語切替でボタンの span ラベルが書き換わったときも、
+  // 表示中の役割表示と元のプレースホルダーの両方を最新の言語へ追従させる
+  new MutationObserver(() => {
+    bindRoleButtons();
+    refreshSearchPlaceholder();
+  }).observe(roleButtonGroup, { childList: true, subtree: true, characterData: true });
+
+  refreshSearchPlaceholder();
+  console.log(`${NS} Role button placeholder script initialized`);
+};
 const revealShortcuts = () => {
   const root = getEl("#mainShortcuts");
   if (!root) { console.error("[Shortcut] Reveal failed: #mainShortcuts not found."); return; }
@@ -2943,6 +2709,7 @@ const init = async () => {
   try { await loadHiddenShortcuts(); } catch (error) { hiddenShortcutKeys = new Set(); console.error("[Settings] Hidden shortcut init failed:", error); }
   applyUILanguage();
   applyAppearanceSettings();
+  setupRolePlaceholder();
 
   if (window.renderShortcuts && window._iconMap) {
     try { window.renderShortcuts(window._iconMap); }
