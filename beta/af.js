@@ -27,7 +27,10 @@ const DRAG_LONG_PRESS_MS = 420;
 const DRAG_START_MOVE_PX = 8;
 const PLACEHOLDER_INTRO_MS = 3000;
 const PLACEHOLDER_HINT_INTERVAL_MS = 4500;
-const PLACEHOLDER_HINT_KEYS = ["hintReorder", "hintAppVisibility", "hintWallpaper", "hintYoutube", "hintChatgpt", "hintAddApp"];
+const PLACEHOLDER_TYPE_DELETE_MS = 30;
+const PLACEHOLDER_TYPE_ADD_MS = 50;
+const PLACEHOLDER_BATTERY_KEY = "__battery";
+const PLACEHOLDER_HINT_KEYS = ["hintReorder", "hintAppVisibility", "hintWallpaper", "hintYoutube", "hintChatgpt", "hintSearchEngine"];
 
 // アカウント同期（SK Hub Systems アカウント。0F8 の OF8Account の代わりに sk-hub.jp の sk-store.js を使う）
 const STORE_URL = "https://sk-hub.jp/assets/hub/sk-store.js";
@@ -84,12 +87,12 @@ searchEngine: "検索エンジン",
 engineOther: "その他",
 customSearchUrl: "カスタム検索URL",
 customSearchUrlHint: "%s の位置に検索語を埋め込みます。%s がない場合は末尾に連結します。",
-hintReorder: "長押しで並び順を変更",
-hintAppVisibility: "設定からアプリの表示を設定",
-hintWallpaper: "設定から壁紙を変更",
+hintReorder: "長押しで並び順を変えよう",
+hintAppVisibility: "設定で表示するアプリを指定",
+hintWallpaper: "設定で壁紙を変えよう",
 hintYoutube: "@でYoutubeを検索",
 hintChatgpt: "@でChatGPTにアクセス",
-hintAddApp: "設定で表示アプリを追加",
+hintSearchEngine: "設定で検索エンジンを変更",
 appearance: "外観",
 changeWallpaper: "壁紙を変更",
 managementTitle: "同期と管理",
@@ -185,12 +188,12 @@ searchEngine: "Search engine",
 engineOther: "Other",
 customSearchUrl: "Custom search URL",
 customSearchUrlHint: "The search query replaces %s. Without %s, it is appended to the end.",
-hintReorder: "Long-press to reorder",
-hintAppVisibility: "Choose visible apps in Settings",
+hintReorder: "Long-press to change the order",
+hintAppVisibility: "Choose which apps to show in Settings",
 hintWallpaper: "Change the wallpaper in Settings",
 hintYoutube: "Search YouTube with @",
-hintChatgpt: "Open ChatGPT with @",
-hintAddApp: "Add apps in Settings",
+hintChatgpt: "Access ChatGPT with @",
+hintSearchEngine: "Change the search engine in Settings",
 appearance: "Appearance",
 changeWallpaper: "Change wallpaper",
 managementTitle: "Manage",
@@ -287,11 +290,11 @@ engineOther: "기타",
 customSearchUrl: "사용자 지정 검색 URL",
 customSearchUrlHint: "검색어가 %s 위치에 들어갑니다. %s가 없으면 끝에 붙입니다.",
 hintReorder: "길게 눌러 순서 변경",
-hintAppVisibility: "설정에서 앱 표시 설정",
+hintAppVisibility: "설정에서 표시할 앱 지정",
 hintWallpaper: "설정에서 배경 화면 변경",
 hintYoutube: "@로 YouTube 검색",
 hintChatgpt: "@로 ChatGPT 접속",
-hintAddApp: "설정에서 표시할 앱 추가",
+hintSearchEngine: "설정에서 검색 엔진 변경",
 appearance: "외관",
 changeWallpaper: "배경화면 변경",
 managementTitle: "관리",
@@ -375,11 +378,11 @@ engineOther: "기타",
 customSearchUrl: "사용자정의 검색 URL",
 customSearchUrlHint: "검색어가 %s자리에 들어갑니다. %s가 없으면 끝에 붙입니다.",
 hintReorder: "길게 눌러 차례 변경",
-hintAppVisibility: "설정에서 앱 표시 설정",
+hintAppVisibility: "설정에서 표시할 앱 지정",
 hintWallpaper: "설정에서 배경그림 변경",
 hintYoutube: "@로 YouTube 검색",
 hintChatgpt: "@로 ChatGPT 접속",
-hintAddApp: "설정에서 표시할 앱 추가",
+hintSearchEngine: "설정에서 검색 엔진 변경",
 appearance: "외관",
 changeWallpaper: "배경화면 변경",
 managementTitle: "관리",
@@ -463,11 +466,11 @@ engineOther: "其他",
 customSearchUrl: "自定义搜索 URL",
 customSearchUrlHint: "搜索词会替换 %s。如果没有 %s，则追加到末尾。",
 hintReorder: "长按调整顺序",
-hintAppVisibility: "在设置中设置应用显示",
+hintAppVisibility: "在设置中指定要显示的应用",
 hintWallpaper: "在设置中更换壁纸",
 hintYoutube: "用 @ 搜索 YouTube",
 hintChatgpt: "用 @ 访问 ChatGPT",
-hintAddApp: "在设置中添加应用",
+hintSearchEngine: "在设置中更改搜索引擎",
 appearance: "外观",
 changeWallpaper: "更换壁纸",
 managementTitle: "管理",
@@ -551,11 +554,11 @@ engineOther: "其他",
 customSearchUrl: "自訂搜尋 URL",
 customSearchUrlHint: "搜尋詞會替換 %s。如果沒有 %s，則附加在末尾。",
 hintReorder: "長按調整順序",
-hintAppVisibility: "在設定中設定應用程式顯示",
+hintAppVisibility: "在設定中指定要顯示的應用程式",
 hintWallpaper: "在設定中更換桌布",
 hintYoutube: "用 @ 搜尋 YouTube",
 hintChatgpt: "用 @ 存取 ChatGPT",
-hintAddApp: "在設定中新增應用程式",
+hintSearchEngine: "在設定中變更搜尋引擎",
 appearance: "外觀",
 changeWallpaper: "更換桌布",
 managementTitle: "管理",
@@ -639,11 +642,11 @@ engineOther: "Другое",
 customSearchUrl: "Свой URL поиска",
 customSearchUrlHint: "Поисковый запрос подставляется вместо %s. Если %s нет, он добавляется в конец.",
 hintReorder: "Удерживайте, чтобы изменить порядок",
-hintAppVisibility: "Настройте видимые приложения в настройках",
+hintAppVisibility: "Выберите отображаемые приложения в настройках",
 hintWallpaper: "Смените обои в настройках",
 hintYoutube: "Поиск на YouTube через @",
-hintChatgpt: "Открыть ChatGPT через @",
-hintAddApp: "Добавьте приложения в настройках",
+hintChatgpt: "Доступ к ChatGPT через @",
+hintSearchEngine: "Смените поисковую систему в настройках",
 appearance: "Внешний вид",
 changeWallpaper: "Изменить обои",
 managementTitle: "Управление",
@@ -1447,6 +1450,7 @@ const buildCustomizePanel = (dialog) => {
 
   /* 検索エンジン */
   const engineSection = createSettingsSection(panel, t("searchEngine"));
+  engineSection.dataset.settingsSection = "searchEngine";
   const engineChoices = document.createElement("div");
   engineChoices.className = "newtab-settings-row newtab-engine-choices";
   let customEngineRow = null;
@@ -1554,6 +1558,7 @@ const buildCustomizePanel = (dialog) => {
 
   /* ショートカットの表示設定：検索欄で一致したものだけ表示。非表示のものは常に表示 */
   const visibilitySection = createSettingsSection(panel, t("visibleShortcuts"));
+  visibilitySection.dataset.settingsSection = "shortcuts";
   const visibilityHint = document.createElement("p");
   visibilityHint.className = "newtab-settings-hint";
   visibilityHint.textContent = t("visibleShortcutsHint");
@@ -1729,6 +1734,7 @@ const buildCustomizePanel = (dialog) => {
   renderVisibilityList();
 
   const appearanceSection = createSettingsSection(panel, t("appearance"));
+  appearanceSection.dataset.settingsSection = "wallpaper";
   const wallpaperRow = document.createElement("div");
   wallpaperRow.className = "newtab-settings-row";
   createSettingsLink(wallpaperRow, t("changeWallpaper"), "https://search3958.github.io/project/images/2/");
@@ -3160,13 +3166,81 @@ const setupRolePlaceholder = () => {
   let hoveredRoleButton = null;
   let focusedRoleButton = null;
 
-  /* アクセス後3秒は「検索単語を入力」、その後は6つのヒントを順番に表示 */
+  /* アクセス後3秒は「検索単語を入力」、その後はヒントを順番に表示（バッテリー低下時は先頭に追加） */
   const pageStartRaw = Number(window.__saetabPageStart);
   const pageStart = Number.isFinite(pageStartRaw) && pageStartRaw > 0 ? pageStartRaw : Date.now();
   let hintIndex = 0;
   let hintsStarted = false;
   let hintIntervalId = 0;
   let introTimeoutId = 0;
+  let batteryHintText = "";
+
+  /* ===== プレースホルダーのタイプライター風切替（消去 30ms/文字 → 入力 50ms/文字） ===== */
+  const prefersReducedMotion = () => {
+    try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (error) { return false; }
+  };
+  let typewriterTimerId = 0;
+  let typewriterGeneration = 0;
+  let typewriterTarget = null;
+  const cancelTypewriter = () => {
+    typewriterGeneration += 1;
+    typewriterTarget = null;
+    if (typewriterTimerId) { window.clearTimeout(typewriterTimerId); typewriterTimerId = 0; }
+  };
+  const applyPlaceholder = (targetText) => {
+    const box = document.getElementById("searchBox");
+    if (!box) { console.error(`${NS} Required element not found: #searchBox`); return; }
+    const target = String(targetText ?? "");
+    // 入力中はプレースホルダーを動かして邪魔しない
+    if (box.value !== "") { cancelTypewriter(); return; }
+    // 同じ文字列へアニメーション中なら途中でやり直さない
+    if (typewriterTimerId && typewriterTarget === target) return;
+    cancelTypewriter();
+    const current = box.placeholder || "";
+    if (current === target) return;
+    if (prefersReducedMotion()) { box.placeholder = target; return; }
+    typewriterTarget = target;
+    const generation = typewriterGeneration;
+    let text = current;
+    const startTyping = () => {
+      if (generation !== typewriterGeneration) return;
+      if (target.length === 0) { box.placeholder = ""; typewriterTimerId = 0; return; }
+      let index = 0;
+      const addChar = () => {
+        if (generation !== typewriterGeneration) return;
+        index += 1;
+        box.placeholder = target.slice(0, index);
+        if (index < target.length) typewriterTimerId = window.setTimeout(addChar, PLACEHOLDER_TYPE_ADD_MS);
+        else typewriterTimerId = 0;
+      };
+      typewriterTimerId = window.setTimeout(addChar, PLACEHOLDER_TYPE_ADD_MS);
+    };
+    const removeChar = () => {
+      if (generation !== typewriterGeneration) return;
+      if (text.length > 0) {
+        text = text.slice(0, -1);
+        box.placeholder = text;
+        typewriterTimerId = window.setTimeout(removeChar, PLACEHOLDER_TYPE_DELETE_MS);
+        return;
+      }
+      startTyping();
+    };
+    if (current.length === 0) startTyping();
+    else typewriterTimerId = window.setTimeout(removeChar, PLACEHOLDER_TYPE_DELETE_MS);
+  };
+
+  const getHintKeys = () => (batteryHintText ? [PLACEHOLDER_BATTERY_KEY, ...PLACEHOLDER_HINT_KEYS] : PLACEHOLDER_HINT_KEYS);
+  const getHintTextByKey = (key) => (key === PLACEHOLDER_BATTERY_KEY ? batteryHintText : t(key));
+  const getCurrentHintKey = () => {
+    if (!hintsStarted) return null;
+    const keys = getHintKeys();
+    return keys[hintIndex % keys.length];
+  };
+  const getCurrentHintText = () => {
+    const key = getCurrentHintKey();
+    if (!key) return t("searchPlaceholder");
+    return getHintTextByKey(key);
+  };
 
   const getRoleButtonTitle = (button) => {
     if (!button) return "";
@@ -3175,33 +3249,107 @@ const setupRolePlaceholder = () => {
     return (button.getAttribute("aria-label") || "").trim();
   };
 
-  const getCurrentHintText = () => {
-    if (!hintsStarted) return t("searchPlaceholder");
-    const key = PLACEHOLDER_HINT_KEYS[hintIndex % PLACEHOLDER_HINT_KEYS.length];
-    return t(key);
-  };
-
   const refreshSearchPlaceholder = () => {
     const currentSearchBox = document.getElementById("searchBox");
     if (!currentSearchBox) { console.error(`${NS} Required element not found: #searchBox`); return; }
     // 入力中はプレースホルダーを動かして邪魔しない
-    if (currentSearchBox.value !== "") return;
+    if (currentSearchBox.value !== "") { cancelTypewriter(); return; }
     const roleLabel = getRoleButtonTitle(hoveredRoleButton || focusedRoleButton);
-    currentSearchBox.placeholder = roleLabel || getCurrentHintText();
+    applyPlaceholder(roleLabel || getCurrentHintText());
   };
 
+  const advanceHint = () => {
+    hintIndex = (hintIndex + 1) % getHintKeys().length;
+    refreshSearchPlaceholder();
+  };
+  const startHintInterval = () => {
+    if (hintIntervalId) window.clearInterval(hintIntervalId);
+    hintIntervalId = window.setInterval(advanceHint, PLACEHOLDER_HINT_INTERVAL_MS);
+  };
   const startHints = () => {
     if (hintsStarted) return;
     hintsStarted = true;
     introTimeoutId = 0;
     hintIndex = 0;
     refreshSearchPlaceholder();
-    hintIntervalId = window.setInterval(() => {
-      hintIndex = (hintIndex + 1) % PLACEHOLDER_HINT_KEYS.length;
-      refreshSearchPlaceholder();
-    }, PLACEHOLDER_HINT_INTERVAL_MS);
-    console.log(`${NS} Placeholder hints started (${PLACEHOLDER_HINT_KEYS.length} hints).`);
+    startHintInterval();
+    console.log(`${NS} Placeholder hints started (${getHintKeys().length} hints).`);
   };
+
+  /* ===== バッテリー残量ヒント（30%以下: 残量低下 / 10%以下: 充電しましょう。0%は表示しない） ===== */
+  const applyBatteryLevel = (level) => {
+    const rawLevel = Number(level);
+    if (!Number.isFinite(rawLevel)) return;
+    const percent = Math.round(Math.min(1, Math.max(0, rawLevel)) * 100);
+    let nextText = "";
+    if (percent >= 1 && percent <= 10) nextText = `充電しましょう:${percent}%`;
+    else if (percent >= 1 && percent <= 30) nextText = `バッテリー残量低下:${percent}%`;
+    if (nextText === batteryHintText) return;
+    batteryHintText = nextText;
+    console.log(`${NS} Battery hint updated: ${batteryHintText || "(none)"}`);
+    if (!hintsStarted) return;
+    // バッテリー状態が変わったら先頭（バッテリー低下時）または通常の先頭ヒントへすぐ切り替える
+    hintIndex = 0;
+    startHintInterval();
+    refreshSearchPlaceholder();
+  };
+  const initBatteryHint = () => {
+    if (typeof navigator.getBattery !== "function") return;
+    try {
+      navigator.getBattery().then((battery) => {
+        applyBatteryLevel(battery.level);
+        battery.addEventListener("levelchange", () => applyBatteryLevel(battery.level));
+      }).catch((error) => console.warn(`${NS} Battery API failed:`, error));
+    } catch (error) { console.warn(`${NS} Battery API unavailable:`, error); }
+  };
+
+  /* ===== ヒント表示中の Tab キー / 検索ボタン連動 ===== */
+  const scrollToSettingsSection = (sectionName, attempt = 0) => {
+    const section = document.querySelector(`.newtab-dialog [data-settings-section="${sectionName}"]`);
+    if (!section) { if (attempt < 30) window.requestAnimationFrame(() => scrollToSettingsSection(sectionName, attempt + 1)); return; }
+    try { section.scrollIntoView({ block: "start" }); } catch (error) { section.scrollIntoView(); }
+  };
+  const openSettingsSection = (sectionName) => {
+    Promise.resolve(showSettingsDialog("customize")).catch((error) => console.error("[Settings] Open failed:", error));
+    window.requestAnimationFrame(() => scrollToSettingsSection(sectionName));
+  };
+  const openAppSearchFromHint = () => {
+    cancelTypewriter();
+    hideMainSuggestions("hint action");
+    lastDropdownQuery = null; // 同じクエリでも必ず候補ドロップダウンを開き直す
+    handleAppSearchClick();
+    const dropdown = document.getElementById("appSearchDropdown");
+    if (dropdown && searchBox.value.trim() === "@") dropdown.classList.add("visible");
+  };
+  const runCurrentHintAction = () => {
+    if (searchBox.value !== "") return false;
+    if (hoveredRoleButton || focusedRoleButton) return false;
+    const key = getCurrentHintKey();
+    switch (key) {
+      case "hintAppVisibility": openSettingsSection("shortcuts"); return true;
+      case "hintWallpaper": openSettingsSection("wallpaper"); return true;
+      case "hintSearchEngine": openSettingsSection("searchEngine"); return true;
+      case "hintYoutube":
+      case "hintChatgpt": openAppSearchFromHint(); return true;
+      default: return false; // 並び順ヒント・バッテリーヒントは何もしない
+    }
+  };
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Tab" || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey || event.isComposing) return;
+    if (document.querySelector(".newtab-dialog")) return; // ダイアログ表示中は通常のフォーカス移動
+    const active = document.activeElement;
+    // 検索欄（または何もフォーカスされていない状態）のときだけ連動する
+    if (active && active !== document.body && active !== document.documentElement && active !== searchBox) return;
+    if (!runCurrentHintAction()) return;
+    event.preventDefault();
+    event.stopPropagation();
+  }, true);
+  const searchSubmitButton = document.querySelector(".searchbtn") || document.getElementById("searchButton");
+  if (searchSubmitButton) searchSubmitButton.addEventListener("click", (event) => {
+    if (!runCurrentHintAction()) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  });
 
   const bindRoleButtons = () => {
     document.querySelectorAll(ROLE_BUTTON_SELECTOR).forEach((button) => {
@@ -3235,6 +3383,8 @@ const setupRolePlaceholder = () => {
     bindRoleButtons();
     refreshSearchPlaceholder();
   }).observe(roleButtonGroup, { childList: true, subtree: true, characterData: true });
+
+  initBatteryHint();
 
   const elapsed = Date.now() - pageStart;
   if (elapsed >= PLACEHOLDER_INTRO_MS) startHints();
