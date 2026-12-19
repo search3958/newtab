@@ -3,8 +3,8 @@
 const DB_NAME = "WallpaperDB";
 const STORE = "images";
 const ICON_ZIP_URL = "./lsr/icons-7.zip?v=7";
-const FALLBACK_LIGHT = "bgimg/samag3.webp";
-const FALLBACK_DARK = "bgimg/samag3_dark.webp";
+const FALLBACK_LIGHT = "bgimg/samag4.webp";
+const FALLBACK_DARK = "bgimg/samag4_dark.webp";
 const HISTORY_KEY = "searchHistory";
 const HIDDEN_SHORTCUTS_KEY = "hiddenShortcuts";
 const LONG_PRESS_MS = 500;
@@ -2241,21 +2241,19 @@ root.__shortcutDepthEffect?.destroy?.();
 /*
  * Native continuous scrolling remains untouched.
  * Vertical movement is centered at 30vh and uses x^2.5.
- * Horizontal position increases the Y displacement with an x^5 curve;
- * no horizontal translation or horizontal spacing is introduced.
+ * Horizontal position (relative to .main-shortcut-links width) adds Y travel
+ * and scales items down toward the outside. Items move inward toward the
+ * focus line, never past it. No horizontal translation is introduced.
  * The independent 3D hover transform remains on the child .main-shortcut-box.
  */
-const MAX_VERTICAL_SHIFT_PX = 100;
-/* Horizontal distance adds vertical travel; it never changes the X position. */
-const HORIZONTAL_BASE_SHIFT_PX = 150;
-const MAX_BLUR_PX = 5;
-/* Blur is restricted to the bottom 130px of the viewport. */
-const BLUR_ZONE_HEIGHT_PX = 200;
 const MIN_OPACITY = 0;
-const DISTANCE_RANGE_RATIO = 0.65;
-const VERTICAL_CURVE_POWER = 2.5;
-const HORIZONTAL_CURVE_POWER = 3;
-const SAFE_HORIZONTAL_EDGE_PX = 100;
+const VERTICAL_CURVE_POWER = 2;
+const HORIZONTAL_CURVE_POWER = 5;
+/* 上部は上から16px地点、下部は下から120px地点で大きさ0 */
+const TOP_ZERO_PX = 16;
+const BOTTOM_ZERO_PX = 120;
+/* 端（上端16px・下端120px・左右の端）での目的の大きさ。基準線では1 */
+const MIN_SCALE = 0.7;
 
 let rows = [];
 let frameId = 0;
@@ -2264,14 +2262,17 @@ let destroyed = false;
 let resizeObserver = null;
 let mutationObserver = null;
 let measuredItemCount = 0;
+/* main-shortcut-links の中心X・半幅（ビューポート座標）。横方向の基準になる */
+let linksCenterX = 0;
+let linksHalfWidth = 1;
 
 const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
 const getScrollY = () => window.scrollY || document.documentElement.scrollTop || 0;
 
 /*
- * Pure 1.5-power curves are used on both axes.
- * The vertical response stays almost unchanged close to the reference line,
- * then increases progressively toward the top and bottom of the viewport.
+ * Pure power curves are used on both axes.
+ * The response stays almost unchanged close to the reference line,
+ * then increases progressively toward the edges.
  */
 const getPowerProgress = (normalizedDistance, power) =>
 Math.pow(clamp(normalizedDistance, 0, 1), power);
@@ -2293,27 +2294,27 @@ const applyDepthEffect = () => {
 frameId = 0;
 if (destroyed || rows.length === 0) return;
 
-const viewportWidth = Math.max(window.innerWidth || document.documentElement.clientWidth || 1, 1);
 const viewportHeight = Math.max(window.innerHeight || document.documentElement.clientHeight || 1, 1);
-const viewportCenterX = viewportWidth * 0.5;
-/* Focus line: 20% above the viewport midpoint (50% -> 30% height). */
 const scrollY = getScrollY();
-const verticalReferenceDocumentY = scrollY + viewportHeight * 0.30;
-const distanceRange = Math.max(viewportHeight * DISTANCE_RANGE_RATIO, 260);
-const blurZoneStartY = viewportHeight - BLUR_ZONE_HEIGHT_PX;
-const horizontalRange = Math.max(viewportCenterX - SAFE_HORIZONTAL_EDGE_PX, 1);
+/* 基準線：画面高さの30% */
+const focusY = viewportHeight * 0.30;
+const topZeroY = TOP_ZERO_PX;
+const bottomZeroY = viewportHeight - BOTTOM_ZERO_PX;
+const topSpan = Math.max(focusY - topZeroY, 1);
+const bottomSpan = Math.max(bottomZeroY - focusY, 1);
 
 for (const row of rows) {
-const verticalDistance = row.documentCenterY - verticalReferenceDocumentY;
-const normalizedVerticalDistance = clamp(Math.abs(verticalDistance) / distanceRange, 0, 1);
-const verticalProgress = getPowerProgress(normalizedVerticalDistance, VERTICAL_CURVE_POWER);
-const verticalDirection = verticalDistance < 0 ? -1 : verticalDistance > 0 ? 1 : 0;
-const baseVerticalShift = MAX_VERTICAL_SHIFT_PX * verticalProgress;
 const rowViewportCenterY = row.documentCenterY - scrollY;
+
+/* 基準線からの距離を、上端・下端の0地点までの距離で正規化（0=基準線, 1=0地点） */
+const edgeDistance = rowViewportCenterY < focusY
+? clamp((focusY - rowViewportCenterY) / topSpan, 0, 1)
+: clamp((rowViewportCenterY - focusY) / bottomSpan, 0, 1);
+const verticalProgress = getPowerProgress(edgeDistance, VERTICAL_CURVE_POWER);
 const opacity = 1 - (1 - MIN_OPACITY) * Math.pow(verticalProgress, 1.08);
 
-if (![baseVerticalShift, opacity].every(Number.isFinite)) {
-console.error("[ShortcutDepth] Invalid vertical effect values; row was reset.", row);
+if (!Number.isFinite(verticalProgress) || !Number.isFinite(opacity)) {
+console.error("[ShortcutDepth] Invalid vertical values; row was reset.", row);
 for (const element of row.elements) clearDepthStyles([element]);
 continue;
 }
@@ -2326,55 +2327,30 @@ let horizontalProgress = 0;
 if (element.classList.contains("main-shortcut-item")) {
 const itemCenterX = row.horizontalCenters.get(element);
 if (!Number.isFinite(itemCenterX)) {
-console.error("[ShortcutDepth] Missing horizontal measurement; using center vertical strength.", element);
+console.error("[ShortcutDepth] Missing horizontal measurement; using center size.", element);
 } else {
-const horizontalDistance = itemCenterX - viewportCenterX;
-const normalizedHorizontalDistance = clamp(Math.abs(horizontalDistance) / horizontalRange, 0, 1);
-/* Power 3 keeps the center almost unchanged and strengthens vertical travel near the sides. */
+/* 横の基準は main-shortcut-links 自体の幅 */
+const horizontalDistance = itemCenterX - linksCenterX;
+const normalizedHorizontalDistance = clamp(Math.abs(horizontalDistance) / linksHalfWidth, 0, 1);
 horizontalProgress = getPowerProgress(normalizedHorizontalDistance, HORIZONTAL_CURVE_POWER);
 }
 }
 
-/*
- * The horizontal curve is converted into extra Y travel, not an X translation.
- * Its additional vertical component is 2x at the horizontal center and 3x
- * near the safe outer edge: 150px * (2 + horizontalProgress) at full vertical progress.
- * This component also follows the vertical curve, so the focus line itself
- * remains stationary and the layout flow is never modified.
- */
-const horizontalVerticalBoost = HORIZONTAL_BASE_SHIFT_PX * (2 + horizontalProgress) * verticalProgress;
-const verticalShift = verticalDirection * (baseVerticalShift + horizontalVerticalBoost);
+/* 端（進行度1）で MIN_SCALE、基準で1。縦と横のうち進んでいる方で決める */
+const edgeProgress = Math.max(verticalProgress, horizontalProgress);
+const scale = 1 - (1 - MIN_SCALE) * edgeProgress;
 
-if (!Number.isFinite(verticalShift)) {
-console.error("[ShortcutDepth] Invalid per-item vertical shift; item reset.", element);
+if (!Number.isFinite(scale)) {
+console.error("[ShortcutDepth] Invalid scale; item reset.", element);
 clearDepthStyles([element]);
 continue;
 }
 
-const transformValue = `translate3d(0, ${verticalShift.toFixed(2)}px, 0)`;
-/* The horizontal position only affects Y travel; there is deliberately no X translation. */
+/* 位置の移動は行わない。大きさ（scale）のみ */
+const transformValue = `scale(${scale.toFixed(3)})`;
 if (element.style.transform !== transformValue) element.style.transform = transformValue;
+
 if (element.classList.contains("main-shortcut-item")) {
-    /*
-     * Evaluate blur against the translated position. This makes the blur band
-     * rise from the viewport's bottom edge while the item is still visible,
-     * instead of waiting for its untransformed layout position to pass below.
-     */
-    const shiftedViewportCenterY = rowViewportCenterY + verticalShift;
-    const blurProgress = getPowerProgress(
-        (shiftedViewportCenterY - blurZoneStartY) / BLUR_ZONE_HEIGHT_PX,
-        1
-    );
-    const blur = MAX_BLUR_PX * blurProgress;
-    if (!Number.isFinite(blur)) {
-        console.error("[ShortcutDepth] Invalid blur value; item blur was reset.", element);
-        element.style.removeProperty("filter");
-    } else if (blur > 0.01) {
-        const filterValue = `blur(${blur.toFixed(2)}px)`;
-        if (element.style.filter !== filterValue) element.style.filter = filterValue;
-    } else if (element.style.filter) {
-        element.style.removeProperty("filter");
-    }
 if (element.style.opacity !== opacityValue) element.style.opacity = opacityValue;
 if (element.style.willChange !== "transform, opacity") {
 element.style.willChange = "transform, opacity";
@@ -2385,7 +2361,6 @@ element.style.willChange = "transform";
 }
 }
 
-/* The shared tooltip follows the transformed anchor rather than a stale position. */
 root.__shortcutInteractions?.refreshTooltip?.();
 };
 
@@ -2408,6 +2383,17 @@ return;
 
 /* Read the natural flex layout without any previous depth transform. */
 clearDepthStyles(depthNodes);
+
+/* main-shortcut-links 自体の位置と幅を横方向の基準として測る */
+const linksEl = root.querySelector(".main-shortcut-links");
+if (linksEl) {
+const linksRect = linksEl.getBoundingClientRect();
+if (Number.isFinite(linksRect.left) && Number.isFinite(linksRect.width) && linksRect.width > 0) {
+linksCenterX = linksRect.left + linksRect.width * 0.5;
+linksHalfWidth = Math.max(linksRect.width * 0.5, 1);
+}
+}
+
 const scrollY = getScrollY();
 const rowBuckets = new Map();
 const nextRows = [];
@@ -2433,14 +2419,12 @@ continue;
 const parent = element.parentElement;
 const isDirectListChild = parent?.classList.contains("main-shortcut-links") === true;
 const isManagedRowChild =
-    parent?.classList.contains("main-shortcut-row") === true &&
-    parent.parentElement?.classList.contains("main-shortcut-links") === true;
+parent?.classList.contains("main-shortcut-row") === true &&
+parent.parentElement?.classList.contains("main-shortcut-links") === true;
 
 /*
  * The JS row renderer wraps each shortcut in .main-shortcut-row.
  * Accept both that managed structure and the older direct-child structure.
- * Buckets are keyed by the immediate layout parent, so managed rows are
- * measured together without reconstructing their flex-line grouping.
  */
 if (!isDirectListChild && !isManagedRowChild) {
 console.error("[ShortcutDepth] Shortcut item has an unexpected parent; expected .main-shortcut-links or .main-shortcut-row inside it.", element);
@@ -2480,7 +2464,7 @@ nextRows.sort((a, b) => a.order - b.order);
 rows = nextRows;
 measuredItemCount = depthNodes.length;
 applyDepthEffect();
-console.log(`[ShortcutDepth] Measured ${rows.length} visual row(s) / ${measuredItemCount} element(s). CenterY=30vh, vertical curve=x^${VERTICAL_CURVE_POWER}, base max=${MAX_VERTICAL_SHIFT_PX}px, horizontal-to-vertical curve=x^${HORIZONTAL_CURVE_POWER}, extra Y=${HORIZONTAL_BASE_SHIFT_PX}px at 2x..3x, X shift=0px, blur=${MAX_BLUR_PX}px rising from the viewport bottom across ${BLUR_ZONE_HEIGHT_PX}px using translated item positions.`);
+console.log(`[ShortcutDepth] Measured ${rows.length} visual row(s) / ${measuredItemCount} element(s). Links center=${linksCenterX.toFixed(1)}px, half width=${linksHalfWidth.toFixed(1)}px, top=${TOP_ZERO_PX}px, bottom=${BOTTOM_ZERO_PX}px.`);
 };
 
 const scheduleMeasure = () => {
@@ -2534,12 +2518,12 @@ clearDepthStyles();
 rows = [];
 measuredItemCount = 0;
 if (root.__shortcutDepthEffect) delete root.__shortcutDepthEffect;
-console.log("[ShortcutDepth] Controller destroyed; depth and horizontal-to-vertical styles removed.");
+console.log("[ShortcutDepth] Controller destroyed; depth, scale and horizontal-to-vertical styles removed.");
 }
 };
 
 scheduleMeasure();
-console.log("[ShortcutDepth] Vertical depth controller initialized. Horizontal position only amplifies Y movement; native continuous scroll is untouched.");
+console.log("[ShortcutDepth] Vertical depth controller initialized. Scale and inward motion are relative to main-shortcut-links; native continuous scroll is untouched.");
 };
 /* ===== ショートカットの右クリック／長押しで非表示ポップアップ ===== */
 let hidePopupEl = null;
@@ -2818,11 +2802,10 @@ const renderShortcutRows = () => {
     row.style.setProperty("width", "100%", "important");
     row.append(...ordered);
     nextFragment.appendChild(row);
-
-    if ((rowIndex + 1) % 3 === 0 && rowIndex + 1 < rows.length) {
-      nextFragment.appendChild(createShortcutAd());
-    }
   });
+
+  // 広告は一番下に1つだけ
+  nextFragment.appendChild(createShortcutAd());
 
   links.replaceChildren(nextFragment);
 
