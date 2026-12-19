@@ -1,6 +1,6 @@
 
 const CACHE_PREFIX = 'saetab-cache-';
-const CACHE_VERSION = '9';
+const CACHE_VERSION = '10';
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
 
 const CORE_ASSETS = [
