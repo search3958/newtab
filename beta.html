@@ -1191,6 +1191,72 @@ input::placeholder {
     }
 }
 
+/* ---------- Dark mode: black frosted glass + white ink for the beta dock ---------- */
+@media (prefers-color-scheme: dark) {
+    .seatch-bg {
+        background: rgba(0, 0, 0, 0.55);
+        -webkit-backdrop-filter: brightness(0.8) blur(16px);
+        backdrop-filter: brightness(0.8) blur(16px);
+        box-shadow: 0 6px 32px #0006;
+    }
+
+    #searchBox {
+        color: #fff;
+    }
+
+    input::placeholder {
+        color: rgba(255, 255, 255, 0.55);
+    }
+
+    .seatch-bg .searchbtn:hover {
+        background: rgba(255, 255, 255, 0.16);
+    }
+
+    .seatch-bg .searchbtn svg path {
+        fill: #fff !important;
+    }
+
+    .search-btn {
+        background: rgba(0, 0, 0, 0.55);
+        -webkit-backdrop-filter: brightness(0.8) blur(16px);
+        backdrop-filter: brightness(0.8) blur(16px);
+        box-shadow: 0 6px 32px #0006;
+        color: #fff;
+    }
+
+    .search-btn:hover {
+        background: rgba(0, 0, 0, 0.68);
+    }
+
+    .search-btn svg path {
+        fill: #fff !important;
+    }
+
+    .search-btn svg path[stroke] {
+        stroke: #fff !important;
+    }
+
+    .conic-widget-dock {
+        --widget-strip-white: rgba(0, 0, 0, 0.55);
+        --widget-strip-ink: #fff;
+    }
+
+    #conicWidgetDock .widget-strip__pill {
+        background: rgba(0, 0, 0, 0.55);
+        -webkit-backdrop-filter: brightness(0.8) blur(16px);
+        backdrop-filter: brightness(0.8) blur(16px);
+        box-shadow: 0 6px 32px #0006;
+    }
+
+    #mainSuggestionDropdown {
+        background: #000d;
+    }
+
+    .app-search-item:hover {
+        background: rgba(255, 255, 255, 0.12);
+    }
+}
+
 </style>
   <!-- SEO -->
   <meta name="description" content="SaeTab 7 のベータ版ページです。アプリ内検索、カスタマイズ、履歴を試せます。">
@@ -1328,6 +1394,69 @@ input::placeholder {
             applySearchPlaceholder();
             focusSearchBox();
         }, { once: true });
+    }
+
+    /**
+     * 検索ボックス左の3ボタン（アプリ内検索・設定・履歴）に
+     * ホバー／フォーカスしたとき、そのボタンの役割をプレースホルダーに表示する。
+     * ボタンのラベルは言語切替で span の中身が変わるので、都度読み取る。
+     */
+    const ROLE_BUTTON_SELECTOR = ".app-search-buttons .search-btn";
+    let hoveredRoleButton = null;
+    let focusedRoleButton = null;
+
+    const getRoleButtonLabel = (button) => {
+        if (!button) return "";
+        const spanText = button.querySelector("span")?.textContent?.trim();
+        if (spanText) return spanText;
+        return (button.getAttribute("aria-label") || "").trim();
+    };
+
+    const refreshSearchPlaceholder = () => {
+        const searchBox = document.getElementById("searchBox");
+        if (!searchBox) {
+            console.error(`${NS} Required element not found: #searchBox`);
+            return;
+        }
+        const roleLabel = getRoleButtonLabel(hoveredRoleButton || focusedRoleButton);
+        searchBox.placeholder = roleLabel || getPlaceholderText();
+    };
+
+    const bindRoleButtons = () => {
+        document.querySelectorAll(ROLE_BUTTON_SELECTOR).forEach((button) => {
+            if (button.dataset.rolePlaceholderBound === "true") return;
+            button.dataset.rolePlaceholderBound = "true";
+            button.addEventListener("mouseenter", () => {
+                hoveredRoleButton = button;
+                refreshSearchPlaceholder();
+            });
+            button.addEventListener("mouseleave", () => {
+                if (hoveredRoleButton === button) hoveredRoleButton = null;
+                refreshSearchPlaceholder();
+            });
+            button.addEventListener("focus", () => {
+                focusedRoleButton = button;
+                refreshSearchPlaceholder();
+            });
+            button.addEventListener("blur", () => {
+                if (focusedRoleButton === button) focusedRoleButton = null;
+                refreshSearchPlaceholder();
+            });
+        });
+    };
+
+    bindRoleButtons();
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", bindRoleButtons, { once: true });
+    }
+
+    // 言語切替でボタンの span ラベルが書き換わったときも、
+    // 表示中の役割表示と元のプレースホルダーの両方を最新の言語へ追従させる
+    const roleButtonGroup = document.querySelector(".app-search-buttons");
+    if (roleButtonGroup) {
+        new MutationObserver(() => {
+            refreshSearchPlaceholder();
+        }).observe(roleButtonGroup, { childList: true, subtree: true, characterData: true });
     }
 
     /**
