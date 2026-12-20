@@ -32,8 +32,8 @@ const PLACEHOLDER_TYPE_ADD_MS = 50;
 const PLACEHOLDER_BATTERY_KEY = "__battery";
 const PLACEHOLDER_HINT_KEYS = ["hintReorder", "hintAppVisibility", "hintWallpaper", "hintYoutube", "hintChatgpt", "hintSearchEngine"];
 
-// アカウント同期（SK Hub Systems アカウント。0F8 の OF8Account の代わりに sk-hub.jp の sk-store.js を使う）
-const STORE_URL = "https://sk-hub.jp/assets/hub/sk-store.js";
+// アカウント同期（Artichoke 統合済み 0F8 Account: frameworks/client-service.js の window.OF8Account を使う）
+const STORE_URL = "https://search3958.github.io/frameworks/client-service.js";
 const SYNC_ENABLED_KEY = "newtab.syncEnabled";
 const SYNC_HISTORY_KEY = "newtab/searchHistory";
 const SYNC_SETTINGS_KEY = "newtab/settings";
@@ -1896,18 +1896,38 @@ const showSettingsDialog = async (initialTab = "customize") => {
   console.log(`[Settings] Settings dialog opened (tab=${initialTab}).`);
 };
 
-/* ===== アカウント同期（SK Hub Systems アカウント。sk-store.js は必要になったときだけ読み込む） ===== */
+/* ===== アカウント同期（Artichoke 統合済み 0F8 Account。client-service.js は必要になったときだけ読み込む） ===== */
 const readNumber = (key) => { try { const n = Number(localStorage.getItem(key)); return Number.isFinite(n) ? n : 0; } catch { return 0; } };
 const writeLocal = (key, value) => { try { localStorage.setItem(key, String(value)); return true; } catch (error) { console.error(`[Sync] localStorage write failed: ${key}`, error); return false; } };
 const removeLocal = (key) => { try { localStorage.removeItem(key); } catch (error) { console.error(`[Sync] localStorage remove failed: ${key}`, error); } };
 const isSyncEnabled = () => { try { return localStorage.getItem(SYNC_ENABLED_KEY) === "true"; } catch { return false; } };
 
 let storeLoadPromise = null;
-// SK Hub Systems アカウントの保存庫。ログインは、SK Hub のアカウントの画面（ポップアップ）で行い、
-// アプリとの連携に同意したときだけ入れる。0F8 の OF8Account と同じ形（login・isLoggedIn・accountInfo・getItem・setItem・removeItem）で使える
+// Artichoke 統合済み 0F8 Account（frameworks/client-service.js が定義する window.OF8Account）。
+// ログインは Artichoke のログイン画面（ポップアップ）で行い、使えないときは従来の 0F8 ログインへフォールバックする。
+// 0F8 の OF8Account と同じ形（login・isLoggedIn・accountInfo・getItem・setItem・removeItem）で使える
 const ensureStore = () => {
+if (window.OF8Account) return Promise.resolve(window.OF8Account);
 if (storeLoadPromise) return storeLoadPromise;
-storeLoadPromise = import(STORE_URL).then((m) => m.of8Compat("saetab")).catch((error) => { storeLoadPromise = null; throw error; });
+storeLoadPromise = new Promise((resolve, reject) => {
+  const fail = (error) => { storeLoadPromise = null; reject(error); };
+  const done = () => {
+    if (window.OF8Account) resolve(window.OF8Account);
+    else fail(new Error("Account service unavailable."));
+  };
+  const existing = document.querySelector(`script[src="${STORE_URL}"]`);
+  if (existing) {
+    existing.addEventListener("load", done, { once: true });
+    existing.addEventListener("error", () => fail(new Error("Account service failed to load.")), { once: true });
+    return;
+  }
+  const script = document.createElement("script");
+  script.src = STORE_URL;
+  script.async = true;
+  script.addEventListener("load", done, { once: true });
+  script.addEventListener("error", () => fail(new Error("Account service failed to load.")), { once: true });
+  document.head.appendChild(script);
+});
 return storeLoadPromise;
 };
 
@@ -1935,7 +1955,7 @@ if (!saved) console.error("[Account] Login succeeded, but the default sync setti
 console.log(`[Account] Logged in: ${result?.account?.name || ""}`);
 // Do not wait for network synchronization before refreshing the settings dialog.
 syncOnOpen().catch((error) => console.error("[Sync] Post-login sync failed:", error));
-} catch (error) { if (error && error.code !== "sk/rp-cancelled") { console.error("[Account] Login failed:", error); window.alert(error && error.code === "sk/rp-blocked" ? "ログインのウィンドウを開けませんでした。ポップアップを許可してください。" : "ログインできませんでした。"); } }
+} catch (error) { const cancelled = !!(error && (error.code === "sk/rp-cancelled" || error.message === "ログイン画面が閉じられました。")); if (!cancelled) { console.error("[Account] Login failed:", error); window.alert(error && (error.code === "sk/rp-blocked" || error.code === "popup_blocked") ? "ログインのウィンドウを開けませんでした。ポップアップを許可してください。" : "ログインできませんでした。"); } }
 await showSettingsDialog("management");
 };
 

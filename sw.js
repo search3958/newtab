@@ -1,6 +1,6 @@
 
 const CACHE_PREFIX = 'saetab-cache-';
-const CACHE_VERSION = '12';
+const CACHE_VERSION = '13';
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
 
 const CORE_ASSETS = [
@@ -9,7 +9,7 @@ const CORE_ASSETS = [
 ];
 
 const OPTIONAL_ASSETS = [
-  '/newtab/v7.1/af.js',
+  '/newtab/v7.2/af.js',
   '/newtab/lsr/icons-7.zip',
   '/check.js',
   '/project/logos/saetab_main.svg'
